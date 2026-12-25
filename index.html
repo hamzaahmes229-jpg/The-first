@@ -262,5 +262,34 @@ d.querySelector('[data-lock]').onclick=()=>put({locked:!c.locked,ex:[]});
 d.querySelectorAll('[data-who]').forEach(b=>b.onchange=()=>{const id=b.dataset.who,ex=(c.ex||[]).filter(x=>x!==id);if(b.checked===!!c.locked)ex.push(id);put({ex})})});
 app.querySelectorAll('[data-grade]').forEach(s=>s.onchange=async()=>{const r=await sb.from('profiles').update({grade:s.value}).eq('id',s.dataset.grade);r.error?fail():students.find(x=>x.id===s.dataset.grade).grade=s.value})};
 </script>
+<style>body.in a[href="#login"],body.in a[href="#register"]{display:none}</style>
+<script>
+const w6=wire;
+wire=name=>{w6(name);document.body.classList.toggle('in',!!me);if(!me)return;
+if(name==='login'||name==='register'){location.replace('#dashboard');return}
+if($('#top a.b[href="#login"]')&&!$('#top a[data-me]'))$('#top').insertAdjacentHTML('beforeend','<a class="b a" data-me href="#dashboard">لوحتي</a>')};
+</script>
+<script>
+const a7=P.admin;
+P.admin=()=>a7()+(me&&owner?`<h3>🎟️ أكواد الكورسات</h3><form class="c" data-t="gen"><select name="grade" aria-label="الصف">${opts(G)}</select><select name="unit" aria-label="الكورس"></select><input name="n" type="number" min="1" max="500" value="50" aria-label="عدد الأكواد"><button class="a">اعمل أكواد</button></form><div id="codes"></div>`:'');
+async function codeList(f){const box=$('#codes'),g=f.elements.grade.value,u=+f.elements.unit.value;
+const r=await sb.from('codes').select().eq('grade',g).eq('unit',u).order('at',{ascending:false});
+if(r.error)return box.innerHTML=card('شغّل كود الأكواد في Supabase الأول');
+const free=r.data.filter(c=>!c.used_by),name=id=>esc(students.find(s=>s.id===id)?.name||'طالب');
+box.innerHTML=`<div class="c">متاح: ${free.length}، مستخدم: ${r.data.length-free.length} <button class="a" data-copy>انسخ المتاح</button>${r.data.map(c=>`<div class="row"><b dir="ltr">${esc(c.code)}</b><span>${c.used_by?name(c.used_by):'متاح'}</span><button data-rm="${esc(c.code)}">مسح</button></div>`).join('')}</div>`;
+box.querySelector('[data-copy]').onclick=e=>navigator.clipboard.writeText(free.map(c=>c.code).join('\n')).then(()=>e.target.textContent='اتنسخ ✓');
+box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد؟';return}await sb.from('codes').delete().eq('code',b.dataset.rm);await load();codeList(f)})}
+const w7=wire;
+wire=name=>{w7(name);if(!me)return;
+const f=$('form[data-t="gen"]');
+if(f){const{grade,unit,n}=f.elements,fill=()=>{unit.innerHTML=opts({...unitsOf(grade.value)});codeList(f)};grade.onchange=fill;unit.onchange=()=>codeList(f);fill();
+f.onsubmit=async e=>{e.preventDefault();const abc='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const rows=Array.from({length:Math.min(500,Math.max(1,+n.value||1))},()=>({code:Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>abc[x%abc.length]).join(''),grade:grade.value,unit:+unit.value}));
+const r=await sb.from('codes').insert(rows);r.error?alert('الأكواد ماتعملتش'):codeList(f)}}
+if(name==='course'&&!owner){const[,g,i]=location.hash.split('-');
+sb.from('codes').select().eq('used_by',me.id).eq('grade',g).eq('unit',+i).then(r=>{if(r.data?.length||$('form[data-t="code"]'))return;
+app.innerHTML=`<h1>${unitsOf(g)[i]}</h1><form class="c" data-t="code">🔒 الكورس مقفول. اكتب الكود اللي وصلك<input name="code" required dir="ltr" maxlength="20" autocomplete="off"><button class="a">افتح الكورس</button><p role="alert"></p></form>`;
+const k=$('form[data-t="code"]');k.onsubmit=async e=>{e.preventDefault();const x=await sb.rpc('redeem',{p:k.elements.code.value,g,u:+i});if(x.data!==true)return k.querySelector('[role=alert]').textContent='الكود غلط أو مستخدم أو لكورس تاني';await load();show()}})}};
+</script>
 </body>
 </html>

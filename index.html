@@ -315,7 +315,7 @@ $('#up').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 <style>.course{display:block;padding:12px}.cover{border-radius:14px;min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;padding:16px;background:radial-gradient(circle at 80% 20%,#e3a72f66,transparent 45%),linear-gradient(135deg,#0f1e3d,#1f7a78)}.cover b{font-size:1.9rem;color:#ffd47a;line-height:1.5}.course .go{display:block;text-align:center;margin-top:8px}</style>
 <script>
 const w12=wire;
-wire=name=>{w12(name);if(name!=='dashboard'||!me)return;
+wire=name=>{w12(name);return;
 const g=me.grade,word=g==='s3'?'الباب':'الوحدة',ord=['الأول','الثاني','الثالث','الرابع','الخامس'];
 app.insertAdjacentHTML('afterbegin',`<h2>كورساتي، ${G[g]}</h2>`+unitsOf(g).map((u,i)=>`<a class="c course" href="#course-${g}-${i}"><div class="cover"><b>${word} ${ord[i]}</b><h3>${u}</h3><small>أ. روميساء ياسر</small></div><p data-n="${i}">&nbsp;</p><span class="b a go">الدخول للكورس</span></a>`).join(''));
 unitsOf(g).forEach((u,i)=>sb.rpc('lectures',{g,u:i}).then(r=>{const el=app.querySelector(`[data-n="${i}"]`);if(!el)return;const n=r.data?r.data.length:new Set(items.filter(c=>c.grade===g&&c.unit===i).map(c=>meta(c).lec)).size;el.textContent=n?'عدد المحاضرات: '+n:'المحاضرات قريبًا'}))};
@@ -332,6 +332,28 @@ const ex=mine_.filter(c=>c.type==='exam'&&scores[c.id]).slice(-8);
 return`<div class="c"><h3>${ico('chart')} تقدمك</h3><div class="ring" style="background:conic-gradient(var(--amber) ${p*3.6}deg,#8884 0)"><span>${p}%</span></div><p style="text-align:center">خلصت ${done_} من ${mine_.length} من المفتوح ليك</p></div><div class="c"><h3>درجات الامتحانات</h3>${ex.length?`<div class="chart">${ex.map((c,i)=>{const v=Math.round(scores[c.id][0]/scores[c.id][1]*100);return`<div title="${esc(c.title)}">${v}%<i style="height:${v*1.2}px"></i>${i+1}</div>`}).join('')}</div><small>${ex.map((c,i)=>(i+1)+'. '+esc(c.title)).join('<br>')}</small>`:'حل أول امتحان والرسم هيظهر هنا'}</div>`});
 const w13=wire;
 wire=name=>{w13(name);const set=(q,n)=>{const e=$('#top '+q);if(e)e.innerHTML=ico(n)};set('#burger','menu');set('#find','search');set('#me','user');set('a[href="#notifications"]','bell')};
+</script>
+<style>#pop{position:fixed;inset:0;z-index:50;background:#000a;display:grid;place-items:center;padding:20px}#pop div{background:#fff;color:#333;border-radius:14px;padding:28px 20px;text-align:center;width:100%;max-width:360px;animation:boom .35s cubic-bezier(.2,1.4,.4,1)}@keyframes boom{from{transform:scale(.6);opacity:0}}#pop svg{width:110px;height:110px;fill:none;stroke:#7fcf63;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}#pop path,#pop circle{stroke-dasharray:200;stroke-dashoffset:200;animation:tick .8s .2s forwards}@keyframes tick{to{stroke-dashoffset:0}}#pop button{background:#4fc3f7;color:#fff;border:0;padding:10px 30px}.menu summary{display:flex;align-items:center;padding:14px;font-weight:700;cursor:pointer}.menu details a{padding-inline-start:56px}.menu details[open]{background:#ffffff14;border-radius:14px}</style>
+<script>
+const pop=t=>{$('#pop')?.remove();document.body.insertAdjacentHTML('beforeend',`<div id="pop" role="dialog" aria-modal="true" aria-label="${t}"><div><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="30"/><path d="M26 41l10 10 19-21"/></svg><h2>${t}</h2><p>اضغط حسنًا للاستمرار</p><button>حسنًا</button></div></div>`);const b=$('#pop button');b.onclick=()=>$('#pop').remove();b.focus()};
+const auth0=auth;
+auth=async f=>{const reg=f.dataset.k==='reg';await auth0(f);if(location.hash==='#dashboard'&&me)pop(reg?'تم إنشاء الحساب بنجاح !':'تم تسجيل الدخول بنجاح !')};
+if(sb){const rpc=sb.rpc.bind(sb);sb.rpc=(n,a)=>n!=='redeem'?rpc(n,a):rpc(n,a).then(r=>{if(r.data===true)pop('تم فتح المحاضرة بنجاح !');return r})}
+async function cards(mine){const box=$('#cards');if(!box)return;const g=me.grade,word=g==='s3'?'الباب':'الوحدة',ord=['الأول','الثاني','الثالث','الرابع','الخامس'];
+let ids=unitsOf(g).map((u,i)=>i);
+if(mine&&!owner){const r=await sb.from('codes').select().eq('used_by',me.id).eq('grade',g);if(r.error){box.innerHTML=card('ماقدرناش نحمّل اشتراكاتك، حدّث الصفحة');return}ids=ids.filter(i=>r.data.some(k=>k.unit===i))}
+box.innerHTML=ids.map(i=>`<a class="c course" href="#course-${g}-${i}"><div class="cover"><b>${word} ${ord[i]}</b><h3>${unitsOf(g)[i]}</h3><small>أ. روميساء ياسر</small></div><p data-n="${i}">&nbsp;</p><span class="b a go">الدخول للكورس</span></a>`).join('')||card('لسه مش مشترك في أي كورس. '+link('allcourses','شوف كل الكورسات','b a'));
+ids.forEach(i=>sb.rpc('lectures',{g,u:i}).then(r=>{const el=box.querySelector(`[data-n="${i}"]`);if(el)el.textContent=r.data?.length?'عدد المحاضرات: '+r.data.length:'المحاضرات قريبًا'}))}
+P.mycourses=guard(()=>'<h1>كورساتي</h1><div id="cards"><div class="sk"></div></div>');
+P.allcourses=guard(()=>`<h1>كورسات ${G[me.grade]}</h1><div id="cards"><div class="sk"></div></div>`);
+new MutationObserver(()=>{const a=menu.querySelector(':scope>a[href="#mycourses"]');if(!a)return;const d=document.createElement('details'),c=a.querySelector('.chip');d.innerHTML=`<summary>${c?c.outerHTML:''}الكورسات</summary>${link('mycourses','كورساتي','')}${link('allcourses','كورسات','')}`;a.replaceWith(d)}).observe(menu,{childList:true});
+const w14=wire;
+wire=name=>{
+if(me&&!owner){const[n,g]=location.hash.slice(1).split('-');if(['levels','primary','prep'].includes(n)||((n==='grade'||n==='course')&&g!==me.grade)){location.replace('#allcourses');return}}
+w14(name);if(!me)return;
+const s=$('#find');if(s)s.onclick=()=>location.hash='allcourses';
+if(name==='dashboard'){app.insertAdjacentHTML('afterbegin','<h2>كورساتي</h2><div id="cards"><div class="sk"></div></div>');cards(true)}
+if(name==='mycourses')cards(true);if(name==='allcourses')cards(false)};
 </script>
 </body>
 </html>

@@ -43,7 +43,8 @@ const card=t=>`<div class="c">${t}</div>`,grid=a=>`<div class="g">${a.join('')}<
 const pub=[['home','الرئيسية'],['login','تسجيل الدخول'],['register','إنشاء حساب'],['about','من نحن'],['contact','تواصل معنا'],['faq','الأسئلة الشائعة'],['privacy','سياسة الخصوصية']];
 const acc=[['profile','المعلومات الشخصية'],['mycourses','كورساتي'],['assignments','الواجبات'],['agrades','درجات الواجبات'],['exams','الامتحانات'],['egrades','درجات الامتحانات'],['level','مستوى الطالب'],['certificates','الشهادات'],['notifications','الإشعارات'],['prefs','الإعدادات'],['support','الدعم الفني'],['home','تسجيل الخروج']];
 /* بيانات تجريبية: هنا يتم ربط قاعدة البيانات لاحقًا */
-const G={p4:'الرابع الابتدائي',p5:'الخامس الابتدائي',p6:'السادس الابتدائي',m1:'الأول الإعدادي',m2:'الثاني الإعدادي',m3:'الثالث الإعدادي'};
+const G={p4:'الرابع الابتدائي',p5:'الخامس الابتدائي',p6:'السادس الابتدائي',m1:'الأول الإعدادي',m2:'الثاني الإعدادي',m3:'الثالث الإعدادي',s3:'الثالث الثانوي'};
+const CHEM=['العناصر الانتقالية','التحليل الكيميائي','الاتزان الكيميائي','الكيمياء الكهربية','الكيمياء العضوية'],unitsOf=g=>g==='s3'?CHEM:units;
 const units=['المادة والطاقة','الكائنات الحية'],lessons=['ما هي المادة؟','حالات المادة','تغيرات الحالة'];
 const work={a1:['واجب حالات المادة',[['الماء المغلي يتحول إلى',['بخار','ثلج'],0],['للجسم الصلب شكل',['ثابت','متغير'],0]]],e1:['امتحان المادة',[['يتجمد الماء النقي عند',['0°م','100°م'],0],['جزيئات الغاز',['متباعدة','متلاصقة'],0],['تحول السائل إلى صلب',['تجمد','انصهار'],0]]]};
 const scores={a1:[2,2],e1:[2,3]};
@@ -68,7 +69,7 @@ dashboard:()=>`<h1>أهلًا سلمى 👋</h1>${card('نسبة التقدم 64
 levels:()=>'<h1>اختار مرحلتك</h1>'+grid([link('primary','<h2>المرحلة الابتدائية</h2>'),link('prep','<h2>المرحلة الإعدادية</h2>')]),
 primary:()=>'<h1>الابتدائي</h1>'+grid(['p4','p5','p6'].map(g=>link('grade-'+g,G[g]))),
 prep:()=>'<h1>الإعدادي</h1>'+grid(['m1','m2','m3'].map(g=>link('grade-'+g,G[g]))),
-grade:g=>`<h1>كورسات ${G[g]}</h1>`+grid(units.map((u,i)=>link(`course-${g}-${i}`,'<b>'+u+'</b>'))),
+grade:g=>`<h1>كورسات ${G[g]}</h1>`+grid(unitsOf(g).map((u,i)=>link(`course-${g}-${i}`,'<b>'+u+'</b>'))),
 course:(g,i)=>`<h1>${units[i]}، ${G[g]}</h1><div class="tabs">${['الدروس','الفيديوهات','ملفات PDF','الواجبات','الامتحانات','المراجعات','التعليقات'].map((t,n)=>`<button data-tab="${n}">${t}</button>`).join('')}</div><div id="tab"></div>`,
 video:()=>`<h1 id="vt"></h1><div id="pl"><canvas id="v" width="320" height="180"></canvas><input class="seek" id="seek" type="range" max="30" step="0.1" aria-label="موضع الدرس" dir="ltr"></div><button id="play" class="a">تشغيل</button> <button id="prev">السابق</button> <button id="next">التالي</button> <button id="full">ملء الشاشة</button><select id="sp" aria-label="السرعة"><option value="1">سرعة 1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="0.5">0.5×</option></select>${lessons.map((l,i)=>`<button class="c" style="width:100%" data-l="${i}">${l}</button>`).join('')}`,
 assignments:()=>'<h1>الواجبات</h1>'+link('quiz-a1',work.a1[0]),
@@ -143,9 +144,9 @@ P.register=()=>authForm('reg','إنشاء حساب');
 P.login=()=>authForm('in','تسجيل الدخول');
 P.dashboard=()=>`<h1>أهلًا ${esc(me?.name||'بيك')} 👋</h1>${card(meter())}<h3>الفيديوهات</h3>${list(byType('video').slice(-3),'video')}<h3>الامتحانات</h3>${list(byType('exam').slice(-3))}${link('notifications','الإشعارات')}`;
 P.profile=()=>'<h1>المعلومات الشخصية</h1>'+regForm('حفظ التعديل');
-P.mycourses=()=>'<h1>كورساتي</h1>'+grid(units.map((u,i)=>link(`course-${me?.grade||'m1'}-${i}`,u)));
+P.mycourses=()=>'<h1>كورساتي</h1>'+grid(unitsOf(me?.grade).map((u,i)=>link(`course-${me?.grade||'m1'}-${i}`,u)));
 P.level=()=>'<h1>مستوى الطالب</h1>'+card(meter());
-P.exams=()=>'<h1>الامتحانات</h1>'+link('quiz-e1',work.e1[0])+list(byType('exam'));
+P.exams=()=>'<h1>الامتحانات</h1>'+list(byType('exam'));
 const report=ids=>ids.map(k=>card(`<b>${work[k][0]}</b><br>${scores[k][0]} من ${scores[k][1]} (${Math.round(scores[k][0]/scores[k][1]*100)}%)`)).join('')||card('لسه ماحلتش حاجة');
 P.egrades=()=>'<h1>درجات الامتحانات</h1>'+report(done().filter(k=>k[0]!=='a'));
 P.agrades=()=>'<h1>درجات الواجبات</h1>'+report(done().filter(k=>k[0]==='a'));
@@ -211,7 +212,7 @@ const guard=f=>(...a)=>me?f(...a):P.login();
 const theme=t=>{if(t)document.documentElement.dataset.theme=t};theme(local('theme'));
 const item=c=>`<div class="row"><span>${c.type==='video'?'▶️':'📝'} ${esc(c.title)}</span>${scores['w_'+c.id]||scores[c.id]?'<span class="ok">تم ✓</span>':''}${link((c.type==='video'?'watch-':'quiz-')+c.id,c.type==='video'?'مشاهدة':'ابدأ','b a')}</div>`;
 P.course=guard((g,i)=>{const a=items.filter(c=>c.grade===g&&c.unit===+i),n=[...new Set(a.map(c=>meta(c).lec))].sort((x,y)=>x-y);
-return`<h1>${units[i]}، ${G[g]}</h1>`+(n.map(l=>`<details class="c"><summary>المحاضرة ${l}</summary>${SECS.map((s,k)=>{const x=a.filter(c=>meta(c).lec===l&&meta(c).sec===k);return x.length?`<details class="c"><summary>${s}</summary>${x.map(item).join('')}</details>`:''}).join('')}</details>`).join('')||card('لسه مفيش محاضرات هنا'))});
+return`<h1>${unitsOf(g)[i]}، ${G[g]}</h1>`+(n.map(l=>`<details class="c"><summary>المحاضرة ${l}</summary>${SECS.map((s,k)=>{const x=a.filter(c=>meta(c).lec===l&&meta(c).sec===k);return x.length?`<details class="c"><summary>${s}</summary>${x.map(item).join('')}</details>`:''}).join('')}</details>`).join('')||card('لسه مفيش محاضرات هنا'))});
 P.dashboard=guard(()=>`<div class="c me"><h2>${esc(me.name)}</h2>${G[me.grade]}<br>رقم الحساب: <span id="acct" dir="ltr"></span><br>محتوى خلصته: ${Object.keys(scores).filter(k=>/^(w_)?x/.test(k)).length}</div>${grid([link('mycourses','📚 كورساتي'),link('exams','📝 الاختبارات'),link('egrades','📊 درجاتي'),link('favs','❤️ المفضلة'),link('notifications','🔔 الإشعارات'),link('profile','✏️ تعديل بياناتي')])}${card(meter())}`);
 P.favs=guard(()=>'<h1>المفضلة</h1>'+(items.filter(c=>scores['f_'+c.id]).map(item).join('')||card('لسه ماضفتش حاجة')));
 const watch=P.watch;
@@ -229,7 +230,7 @@ const a=$('#acct');if(a)sb.auth.getSession().then(r=>{const e=r.data.session?.us
 <script>
 const WA='201205631919';
 const wa=`<a class="b a" target="_blank" rel="noreferrer" href="https://wa.me/${WA}?text=${encodeURIComponent('مرحبًا، محتاج مساعدة في منصة The First')}">واتساب الدعم</a> <a class="b" href="tel:+${WA}" dir="ltr">01205631919</a>`;
-P.dashboard=guard(()=>`<nav class="stack">${[['dashboard','🏠 الصفحة الرئيسية'],['mycourses','📚 كورساتي'],['exams','📝 الاختبارات'],['egrades','📊 درجاتي'],['favs','❤️ المفضلة'],['support','💬 الدعم الفني']].map(a=>link(a[0],a[1],'')).join('')}</nav><div class="c me"><h2>👤 ${esc(me.name)}</h2>رقم الحساب: <span id="acct" dir="ltr"></span><br>محتوى خلصته: ${Object.keys(scores).filter(k=>/^(w_)?x/.test(k)).length}</div><div class="c"><h3>🎓 تفاصيل حساب الطالب</h3><div class="field">الصف<br><b>${G[me.grade]}</b></div>${link('profile','✏️ تعديل البيانات الدراسية','b a')}</div>${card(meter())}`);
+P.dashboard=guard(()=>`<nav class="stack">${[['dashboard','🏠 الصفحة الرئيسية'],['mycourses','📚 كورساتي'],['exams','📝 الاختبارات'],['egrades','📊 درجاتي'],['favs','❤️ المفضلة'],['support','💬 الدعم الفني']].map(a=>link(a[0],a[1],'')).join('')}</nav><div class="c me"><h2>👤 ${esc(me.name)}</h2>رقم الحساب: <span id="acct" dir="ltr"></span><br>محتوى خلصته: ${Object.keys(scores).filter(k=>/^(w_)?x/.test(k)).length}</div><div class="c"><h3>🎓 تفاصيل حساب الطالب</h3><div class="field">الصف<br><b>${G[me.grade]}</b></div>${link('profile','👤 بياناتي','b a')}</div>${card(meter())}`);
 P.support=guard(()=>`<h1>الدعم الفني</h1>${card(wa)}${owner?'<h3>رسائل الطلاب</h3>':'<form class="c" data-t><textarea name="msg" rows="3" required maxlength="1000" placeholder="اكتب مشكلتك أو سؤالك"></textarea><button class="a">إرسال</button><p role="status"></p></form><h3>رسائلي</h3>'}<div id="tk">جاري التحميل...</div>`);
 P.contact=()=>'<h1>تواصل معنا</h1>'+card(wa);
 async function inbox(){const box=$('#tk');if(!box)return;const r=await sb.from('tickets').select().order('at',{ascending:false});if(r.error){box.innerHTML=card('الرسائل مش متاحة، اتأكد إن كود جدول الدعم اتشغل');return}
@@ -241,6 +242,25 @@ wire=name=>{last(name);if(name!=='support'||!me)return;inbox();
 const f=$('form[data-t]');if(f)f.onsubmit=async e=>{e.preventDefault();const out=f.querySelector('[role=status]'),s=await sb.auth.getSession(),m=s.data.session?.user.email||'';
 const r=await sb.from('tickets').insert({name:me.name,phone:m.endsWith('@phone.thefirst.app')?m.slice(1).split('@')[0]:m,msg:new FormData(f).get('msg')});
 if(r.error)return out.textContent='الرسالة ماتبعتتش';f.reset();out.textContent='رسالتك وصلت ✓';inbox()}};
+</script>
+<style>.warn{border:2px solid var(--amber);background:#e3a72f22;border-radius:12px;padding:10px;font-weight:700;margin:8px 0}</style>
+<script>
+const WARN='<div class="warn">⚠️ راجع اسمك ورقمك وصفك كويس. مش هتقدر تغيّرهم بعد التسجيل، ولكل رقم حساب واحد بس.</div>';
+P.register=()=>`<h1>إنشاء حساب</h1><form class="c" data-k="reg"><input name="name" required maxlength="60" placeholder="١. الاسم الثلاثي"><select name="grade" required aria-label="الصف"><option value="">٢. اختار الصف</option>${opts(G)}</select><input name="id" required inputmode="numeric" placeholder="٣. رقم الموبايل (01xxxxxxxxx)"><input name="pw" type="password" required minlength="8" placeholder="٤. كلمة المرور (8 على الأقل)"><input name="pw2" type="password" required placeholder="٥. تأكيد كلمة المرور">${WARN}<label><input type="checkbox" required style="width:auto"> راجعت بياناتي</label><br><button class="a">إنشاء حساب</button><p role="alert"></p>${link('login','عندي حساب','b')}</form>`;
+P.profile=guard(()=>`<h1>المعلومات الشخصية</h1><div class="c"><div class="field">الاسم<br><b>${esc(me.name)}</b></div><div class="field">رقم الحساب<br><b dir="ltr">${esc(me.phone)}</b></div><div class="field">الصف<br><b>${G[me.grade]}</b></div></div><div class="warn">⚠️ البيانات مقفولة. لو فيها غلط كلّم الدعم الفني.</div>`);
+P.levels=guard(()=>'<h1>المراحل</h1>'+grid([link('primary','الابتدائية'),link('prep','الإعدادية'),link('grade-s3','الثانوية: كيمياء 3 ثانوي')]));
+const adminBase=P.admin;
+const sees=(c,id)=>!!c.locked===(c.ex||[]).includes(id);
+P.admin=guard(()=>!owner?adminBase():adminBase()+'<h3>🔒 مين يشوف إيه</h3>'+items.map(c=>`<details class="c" data-id="${esc(c.id)}"><summary>${c.locked?'🔒':'🔓'} ${esc(c.title)}، ${G[c.grade]}</summary><button data-lock>${c.locked?'افتحه للكل':'اقفله على الكل'}</button>${students.filter(s=>s.grade===c.grade).map(s=>`<label class="row"><span>${esc(s.name)} <span dir="ltr">${esc(s.phone)}</span></span><input type="checkbox" style="width:auto" data-who="${s.id}"${sees(c,s.id)?' checked':''}></label>`).join('')}</details>`).join('')+'<h3>تغيير صف طالب</h3>'+students.map(s=>`<label class="c">${esc(s.name)} <span dir="ltr">${esc(s.phone)}</span><select data-grade="${s.id}">${opts(G,s.grade)}</select></label>`).join(''));
+const fail=()=>alert('ماتحفظش، اتأكد إن كود التحديث اتشغل');
+const before=wire;
+wire=name=>{before(name);
+const reg=$('form[data-k="reg"]');if(reg&&reg.elements.pw){const go=reg.onsubmit,out=reg.querySelector('[role=alert]');reg.onsubmit=e=>{e.preventDefault();const el=reg.elements,id=el.namedItem('id');id.value=id.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s/g,'');if(!/^01[0125]\d{8}$/.test(id.value))return out.textContent='اكتب رقم موبايل مصري صحيح من 11 رقم';if(el.pw.value!==el.pw2.value)return out.textContent='كلمتين المرور مش زي بعض';go(e)}}
+app.querySelectorAll('form[data-k="video"],form[data-k="exam"]').forEach(f=>{const g=f.elements.grade,u=f.elements.unit;const fill=()=>u.innerHTML=opts({...unitsOf(g.value)});g.onchange=fill;fill()});
+app.querySelectorAll('details[data-id]').forEach(d=>{const c=items.find(x=>x.id===d.dataset.id),put=async v=>{const r=await sb.from('content').update(v).eq('id',c.id);if(r.error)return fail();Object.assign(c,v);const y=scrollY;show();setTimeout(()=>{const n=app.querySelector(`details[data-id="${c.id}"]`);if(n)n.open=true;scrollTo(0,y)})};
+d.querySelector('[data-lock]').onclick=()=>put({locked:!c.locked,ex:[]});
+d.querySelectorAll('[data-who]').forEach(b=>b.onchange=()=>{const id=b.dataset.who,ex=(c.ex||[]).filter(x=>x!==id);if(b.checked===!!c.locked)ex.push(id);put({ex})})});
+app.querySelectorAll('[data-grade]').forEach(s=>s.onchange=async()=>{const r=await sb.from('profiles').update({grade:s.value}).eq('id',s.dataset.grade);r.error?fail():students.find(x=>x.id===s.dataset.grade).grade=s.value})};
 </script>
 </body>
 </html>

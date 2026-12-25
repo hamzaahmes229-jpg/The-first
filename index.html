@@ -58,7 +58,7 @@ if(s>.33){const k=s>.66?1:.35;px+=Math.sin(t*(1+i%5*.3)*2+i)*120*k;py+=Math.cos(
 x.beginPath();x.arc(Math.max(8,Math.min(312,px)),Math.max(8,Math.min(172,py)),6,0,7);x.fill()}}
 const state=h=>h>66?'غاز':h>33?'سائل':'صلب';
 const P={
-home:()=>`<section class="hero"><h1>سخّن المادة وشوف بنفسك</h1><canvas id="h" width="320" height="180" style="max-width:480px;margin:auto"></canvas><p id="st">صلب</p><input id="heat" type="range" value="10" aria-label="درجة الحرارة"><p>${link('register','ابدأ دلوقتي','b a')}</p></section><h2>عن The First</h2><p>علوم ابتدائي وإعدادي بالفهم والتجربة والمتابعة.</p>${grid(['🧪 تجارب مبسطة','▶️ دروس تكمّل من مكانك','📈 متابعة مستواك'].map(card))}<h2>المدرسين</h2>${grid(['أ. منى سالم','أ. كريم عادل','أ. هبة فؤاد'].map(n=>card('<b>'+n+'</b><br>اسم تجريبي')))}<h2>آراء الطلاب</h2>${grid(['«التجارب خلتني أفهم مش أحفظ»','«بعرف وقفت فين وأكمّل»'].map(q=>card(q+'<br><small>رأي تجريبي</small>')))}<h2>الأسئلة الشائعة</h2>${faqs()}<footer class="hero"><b class="logo">The First</b><br>${link('privacy','سياسة الخصوصية','')} | ${link('contact','تواصل معنا','')}</footer>`,
+home:()=>`<section class="hero"><h1>سخّن المادة وشوف بنفسك</h1><canvas id="h" width="320" height="180" style="max-width:480px;margin:auto"></canvas><p id="st">صلب</p><input id="heat" type="range" value="10" aria-label="درجة الحرارة"><p>${link('register','ابدأ دلوقتي','b a')}</p></section><h2>عن The First</h2><p>علوم ابتدائي وإعدادي بالفهم والتجربة والمتابعة.</p>${grid(['🧪 تجارب مبسطة','▶️ دروس تكمّل من مكانك','📈 متابعة مستواك'].map(card))}<h2>المدرسين</h2>${grid([card('<b>أ. روميساء ياسر</b>')])}<h2>آراء الطلاب</h2>${grid(['«التجارب خلتني أفهم مش أحفظ»','«بعرف وقفت فين وأكمّل»'].map(q=>card(q+'<br><small>رأي تجريبي</small>')))}<h2>الأسئلة الشائعة</h2>${faqs()}<footer class="hero"><b class="logo">The First</b><br>${link('privacy','سياسة الخصوصية','')} | ${link('contact','تواصل معنا','')}</footer>`,
 login:()=>`<h1 class="logo">⚛ The First</h1><form class="c" data-go="dashboard"><input required placeholder="البريد أو الهاتف"><input required type="password" placeholder="كلمة المرور"><button class="a">دخول</button> ${link('support','نسيت كلمة المرور؟','')}<br>${link('register','إنشاء حساب','b')}</form>`,
 register:()=>`<h1>إنشاء حساب</h1><form class="c" data-go="levels"><input required placeholder="الاسم"><input required placeholder="البريد أو الهاتف"><input required type="password" placeholder="كلمة المرور"><button class="a">إنشاء الحساب</button></form>`,
 about:()=>'<h1>من نحن</h1>'+[['نبذة','منصة علوم للابتدائي والإعدادي'],['الرؤية','طالب يفهم العالم من حوله'],['الرسالة','شرح واضح وتجربة ومتابعة'],['فريق العمل','معلمون ومصممون ودعم فني']].map(a=>card(`<b>${a[0]}</b><br>${a[1]}`)).join(''),
@@ -271,9 +271,9 @@ if($('#top a.b[href="#login"]')&&!$('#top a[data-me]'))$('#top').insertAdjacentH
 </script>
 <script>
 const a7=P.admin;
-P.admin=()=>a7()+(me&&owner?`<h3>🎟️ أكواد الكورسات</h3><form class="c" data-t="gen"><select name="grade" aria-label="الصف">${opts(G)}</select><select name="unit" aria-label="الكورس"></select><input name="n" type="number" min="1" max="500" value="50" aria-label="عدد الأكواد"><button class="a">اعمل أكواد</button></form><div id="codes"></div>`:'');
-async function codeList(f){const box=$('#codes'),g=f.elements.grade.value,u=+f.elements.unit.value;
-const r=await sb.from('codes').select().eq('grade',g).eq('unit',u).order('at',{ascending:false});
+P.admin=()=>a7()+(me&&owner?`<h3>🎟️ أكواد المحاضرات</h3><form class="c" data-t="gen"><select name="grade" aria-label="الصف">${opts(G)}</select><select name="unit" aria-label="الكورس"></select><label>رقم المحاضرة<input name="lec" type="number" min="1" value="1"></label><input name="n" type="number" min="1" max="500" value="50" aria-label="عدد الأكواد"><button class="a">اعمل أكواد</button></form><div id="codes"></div>`:'');
+async function codeList(f){const box=$('#codes'),g=f.elements.grade.value,u=+f.elements.unit.value,l=+f.elements.lec.value;
+const r=await sb.from('codes').select().eq('grade',g).eq('unit',u).eq('lec',l).order('at',{ascending:false});
 if(r.error)return box.innerHTML=card('شغّل كود الأكواد في Supabase الأول');
 const free=r.data.filter(c=>!c.used_by),name=id=>esc(students.find(s=>s.id===id)?.name||'طالب');
 box.innerHTML=`<div class="c">متاح: ${free.length}، مستخدم: ${r.data.length-free.length} <button class="a" data-copy>انسخ المتاح</button>${r.data.map(c=>`<div class="row"><b dir="ltr">${esc(c.code)}</b><span>${c.used_by?name(c.used_by):'متاح'}</span><button data-rm="${esc(c.code)}">مسح</button></div>`).join('')}</div>`;
@@ -282,14 +282,25 @@ box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!b.dataset.s
 const w7=wire;
 wire=name=>{w7(name);if(!me)return;
 const f=$('form[data-t="gen"]');
-if(f){const{grade,unit,n}=f.elements,fill=()=>{unit.innerHTML=opts({...unitsOf(grade.value)});codeList(f)};grade.onchange=fill;unit.onchange=()=>codeList(f);fill();
+if(f){const{grade,unit,n}=f.elements,fill=()=>{unit.innerHTML=opts({...unitsOf(grade.value)});codeList(f)};grade.onchange=fill;unit.onchange=()=>codeList(f);f.elements.lec.onchange=()=>codeList(f);fill();
 f.onsubmit=async e=>{e.preventDefault();const abc='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const rows=Array.from({length:Math.min(500,Math.max(1,+n.value||1))},()=>({code:Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>abc[x%abc.length]).join(''),grade:grade.value,unit:+unit.value}));
+const rows=Array.from({length:Math.min(500,Math.max(1,+n.value||1))},()=>({code:Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>abc[x%abc.length]).join(''),grade:grade.value,unit:+unit.value,lec:+f.elements.lec.value}));
 const r=await sb.from('codes').insert(rows);r.error?alert('الأكواد ماتعملتش'):codeList(f)}}
-if(name==='course'&&!owner){const[,g,i]=location.hash.split('-');
+if(false){const[,g,i]=location.hash.split('-');
 sb.from('codes').select().eq('used_by',me.id).eq('grade',g).eq('unit',+i).then(r=>{if(r.data?.length||$('form[data-t="code"]'))return;
 app.innerHTML=`<h1>${unitsOf(g)[i]}</h1><form class="c" data-t="code">🔒 الكورس مقفول. اكتب الكود اللي وصلك<input name="code" required dir="ltr" maxlength="20" autocomplete="off"><button class="a">افتح الكورس</button><p role="alert"></p></form>`;
 const k=$('form[data-t="code"]');k.onsubmit=async e=>{e.preventDefault();const x=await sb.rpc('redeem',{p:k.elements.code.value,g,u:+i});if(x.data!==true)return k.querySelector('[role=alert]').textContent='الكود غلط أو مستخدم أو لكورس تاني';await load();show()}})}};
+</script>
+<script>
+const w8=wire;
+wire=name=>{w8(name);if(name!=='course'||!me||owner)return;
+const[,g,i]=location.hash.split('-'),u=+i;
+Promise.all([sb.rpc('lectures',{g,u}),sb.from('codes').select().eq('used_by',me.id).eq('grade',g).eq('unit',u)]).then(([a,b])=>{
+if(location.hash!==`#course-${g}-${i}`)return;
+if(a.error||b.error){app.innerHTML=card('شغّل ملف lectures.sql في Supabase الأول');return}
+app.innerHTML=`<h1>${unitsOf(g)[u]}</h1>`+(a.data.map(Number).map(l=>{const open=b.data.some(k=>k.lec===null||k.lec===l),mine_=items.filter(c=>c.grade===g&&c.unit===u&&meta(c).lec===l);
+return`<details class="c"><summary>${open?'🔓':'🔒'} المحاضرة ${l}</summary>${open?SECS.map((s,n)=>{const x=mine_.filter(c=>meta(c).sec===n);return x.length?`<details class="c"><summary>${s}</summary>${x.map(item).join('')}</details>`:''}).join(''):`<form data-t="lec" data-l="${l}"><input name="code" required dir="ltr" maxlength="20" autocomplete="off" placeholder="اكتب كود المحاضرة"><button class="a">افتح المحاضرة</button><p role="alert"></p></form>`}</details>`}).join('')||card('لسه مفيش محاضرات'));
+app.querySelectorAll('form[data-t="lec"]').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const r=await sb.rpc('redeem',{p:f.elements.code.value,g,u,l:+f.dataset.l});if(r.data!==true)return f.querySelector('[role=alert]').textContent='الكود غلط أو مستخدم أو لمحاضرة تانية';await load();show()})})};
 </script>
 </body>
 </html>

@@ -312,5 +312,13 @@ addEventListener('hashchange',()=>{app.style.animation='none';void app.offsetWid
 addEventListener('scroll',()=>$('#up').classList.toggle('on',scrollY>400),{passive:true});
 $('#up').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 </script>
+<style>.course{display:block;padding:12px}.cover{border-radius:14px;min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;padding:16px;background:radial-gradient(circle at 80% 20%,#e3a72f66,transparent 45%),linear-gradient(135deg,#0f1e3d,#1f7a78)}.cover b{font-size:1.9rem;color:#ffd47a;line-height:1.5}.course .go{display:block;text-align:center;margin-top:8px}</style>
+<script>
+const w12=wire;
+wire=name=>{w12(name);if(name!=='dashboard'||!me)return;
+const g=me.grade,word=g==='s3'?'الباب':'الوحدة',ord=['الأول','الثاني','الثالث','الرابع','الخامس'];
+app.insertAdjacentHTML('afterbegin',`<h2>كورساتي، ${G[g]}</h2>`+unitsOf(g).map((u,i)=>`<a class="c course" href="#course-${g}-${i}"><div class="cover"><b>${word} ${ord[i]}</b><h3>${u}</h3><small>أ. روميساء ياسر</small></div><p data-n="${i}">&nbsp;</p><span class="b a go">الدخول للكورس</span></a>`).join(''));
+unitsOf(g).forEach((u,i)=>sb.rpc('lectures',{g,u:i}).then(r=>{const el=app.querySelector(`[data-n="${i}"]`);if(!el)return;const n=r.data?r.data.length:new Set(items.filter(c=>c.grade===g&&c.unit===i).map(c=>meta(c).lec)).size;el.textContent=n?'عدد المحاضرات: '+n:'المحاضرات قريبًا'}))};
+</script>
 </body>
 </html>

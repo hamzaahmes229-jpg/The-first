@@ -400,5 +400,13 @@ q('[data-gear]').onclick=()=>sets.hidden=false;q('[data-close]').onclick=()=>set
 box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{v.playbackRate=+b.dataset.r;box.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('a',x===b));sets.hidden=true});
 q('[data-full]').onclick=full};
 </script>
+<style>.chead{background:linear-gradient(135deg,#0f1e3d,#1f7a78);color:#fff;border-radius:20px;padding:18px 16px}.chead h1{font-size:1.6rem}.chead .cover{margin:14px 0}.chead .wide{display:block;width:100%;margin-top:8px}.sub{border:2px solid var(--amber);border-radius:12px;text-align:center;padding:8px;margin-top:8px;font-weight:700}.lessons li{list-style:none;padding:8px 0;border-bottom:1px solid var(--line)}.lessons ul{padding:0}</style>
+<script>
+new MutationObserver(()=>{const[n,g,i]=location.hash.slice(1).split('-');if(n!=='course'||!me||app.querySelector('.chead'))return;
+const h=app.querySelector(':scope>h1'),ds=[...app.querySelectorAll(':scope>details')];if(!h||!ds.length)return;
+const u=unitsOf(g)[i],isOpen=d=>owner||!d.querySelector('summary').textContent.includes('🔒'),any=ds.some(isOpen);h.remove();
+app.insertAdjacentHTML('afterbegin',`<div class="chead">${link('dashboard','→ العودة','')}<h1>${esc(u)}</h1><small>${G[g]}، أ. روميساء ياسر</small><div class="cover"><b>${esc(u)}</b><h3>${G[g]}</h3></div><button class="a wide" data-start>ابدأ الكورس</button><div class="sub">${any?'✓ انت مشترك في هذا الكورس':'🔒 اكتب كود المحاضرة عشان تشترك'}</div></div><div class="c lessons"><h3>المحاضرات</h3><ul>${ds.map(d=>`<li>${isOpen(d)?'✅':'🔒'} ${d.querySelector('summary').textContent.replace(/[🔒🔓]/gu,'').trim()}</li>`).join('')}</ul></div>`);
+app.querySelector('[data-start]').onclick=()=>{const d=ds.find(isOpen)||ds[0];d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})}}).observe(app,{childList:true});
+</script>
 </body>
 </html>

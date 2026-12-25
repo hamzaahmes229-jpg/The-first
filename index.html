@@ -376,5 +376,29 @@ wmTimer=setInterval(()=>{t.style.top=5+Math.random()*70+'%';t.style.left=3+Math.
 $('[data-fs]').onclick=()=>document.fullscreenElement?document.exitFullscreen():box.requestFullscreen?.();
 box.ondblclick=$('[data-fs]').onclick};
 </script>
+<style>.wmbox video{cursor:pointer}.ctl{display:flex;align-items:center;gap:6px;padding:4px 10px;background:#000;color:#fff;direction:ltr;font-size:.8rem}.ctl button,.fsb,.big-play{background:none;border:0;color:#fff;padding:6px 8px;font-size:1.1rem}.pl-seek{display:block;width:100%;margin:0;padding:0 10px;accent-color:#e11d1d;background:#000;border:0;direction:ltr}.big-play{position:absolute;top:calc(50% - 60px);left:calc(50% - 34px);width:68px;height:68px;border-radius:50%;background:#fff;color:#000;z-index:3;font-size:1.6rem}.sets{position:absolute;inset:0;background:#000e;z-index:4;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:10px;text-align:center}.sets[hidden],.big-play[hidden]{display:none}.sets div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;direction:ltr}.fsb{position:absolute;top:6px;right:6px;z-index:3;background:#000a;border-radius:8px}.wmbox.full{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;justify-content:center;border-radius:0}.wmbox.full video,.wmbox.full iframe,.wmbox:fullscreen video{width:100%;height:auto;max-height:82vh}#rate,[data-fs]{display:none}</style>
+<script>
+const w16=wire;
+wire=name=>{w16(name);document.body.style.overflow='';if(name!=='watch')return;
+const box=app.querySelector('.wmbox');if(!box)return;const v=box.querySelector('video');
+const full=async()=>{if(document.fullscreenElement){document.exitFullscreen();return}if(box.classList.contains('full')){box.classList.remove('full');document.body.style.overflow='';return}
+try{await box.requestFullscreen();await screen.orientation?.lock?.('landscape')}catch{if(!document.fullscreenElement){box.classList.add('full');document.body.style.overflow='hidden'}}};
+box.ondblclick=null;
+if(!v){box.insertAdjacentHTML('beforeend','<button class="fsb" aria-label="ملء الشاشة">⛶</button>');box.querySelector('.fsb').onclick=full;return}
+v.removeAttribute('controls');app.style.animation='none';
+box.insertAdjacentHTML('beforeend','<button class="big-play" aria-label="تشغيل">▶</button><input class="pl-seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="موضع الفيديو"><div class="ctl"><button data-p aria-label="تشغيل أو إيقاف">▶</button><button data-j="-10">⏪10</button><button data-j="10">10⏩</button><span data-time>0:00 / 0:00</span><span style="flex:1"></span><button data-gear aria-label="الإعدادات">⚙</button><button data-full aria-label="ملء الشاشة">⛶</button></div>'+
+`<div class="sets" hidden><b>السرعة</b><div>${[0.5,0.75,1,1.25,1.5,1.75,2].map(r=>`<button class="b${r===1?' a':''}" data-r="${r}">${r}×</button>`).join('')}</div><b>الجودة</b><span>الأصلية (زي ما الملف اترفع)</span><button class="b" data-close>إغلاق</button></div>`);
+const q=s=>box.querySelector(s),seek=q('.pl-seek'),sets=q('.sets'),fmt=t=>{t=Math.floor(t||0);const h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=String(t%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${s}`:`${m}:${s}`};
+const toggle=()=>v.paused?v.play().catch(()=>{}):v.pause(),show_=()=>{if(isFinite(v.duration))seek.max=v.duration;seek.value=v.currentTime;q('[data-time]').textContent=fmt(v.currentTime)+' / '+fmt(v.duration)};
+v.onclick=q('.big-play').onclick=q('[data-p]').onclick=toggle;
+v.addEventListener('play',()=>{q('.big-play').hidden=true;q('[data-p]').textContent='⏸'});
+v.addEventListener('pause',()=>{q('.big-play').hidden=false;q('[data-p]').textContent='▶'});
+v.addEventListener('timeupdate',show_);v.addEventListener('loadedmetadata',show_);
+seek.oninput=()=>v.currentTime=+seek.value;
+box.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>v.currentTime+=+b.dataset.j);
+q('[data-gear]').onclick=()=>sets.hidden=false;q('[data-close]').onclick=()=>sets.hidden=true;
+box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{v.playbackRate=+b.dataset.r;box.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('a',x===b));sets.hidden=true});
+q('[data-full]').onclick=full};
+</script>
 </body>
 </html>

@@ -201,7 +201,7 @@ app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!b.dataset.
 if(name==='course'){const[,g,i]=location.hash.split('-');app.querySelectorAll('[data-tab="1"],[data-tab="4"]').forEach(b=>{const old=b.onclick,t=b.dataset.tab==='1'?'video':'exam';b.onclick=()=>{old();$('#tab').innerHTML=list(items.filter(c=>c.type===t&&c.grade===g&&c.unit===+i),t)}})}
 const v=$('#vid');if(v){const c=items.find(x=>x.id===v.dataset.id),k=`at-${me.id}-${c.id}`;sb.storage.from('videos').createSignedUrl(c.url,14400).then(r=>{if(r.data)v.src=r.data.signedUrl});v.onloadedmetadata=()=>v.currentTime=local(k)||0;v.ontimeupdate=()=>local(k,v.currentTime);$('#rate').onchange=e=>v.playbackRate=+e.target.value}};
 app.innerHTML='<div class="sk"></div>';
-(async()=>{try{if(SUPABASE_URL.startsWith('https'))sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);if(sb)await load()}catch(e){console.error(e)}show()})();
+(async()=>{try{if(SUPABASE_URL.startsWith('https'))sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);if(sb)await load()}catch(e){console.error(e)}if(document.readyState==='loading')await new Promise(r=>addEventListener('DOMContentLoaded',r));show()})();
 </script>
 <style>details.c summary{cursor:pointer;font-weight:700}details details{margin:8px 0}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:8px 0;padding:8px;border-radius:12px;background:var(--bg)}.ok{color:#2e9e5b;font-size:.8rem;font-weight:700}#help{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6;background:var(--amber);color:#0f1e3d;border-radius:30px;padding:10px 16px;font-weight:700}.me{background:var(--night);color:#fff}</style>
 <a id="help" href="#support">💬 الدعم</a>
@@ -275,8 +275,13 @@ P.admin=()=>a7()+(me&&owner?`<h3>🎟️ أكواد المحاضرات</h3><form
 async function codeList(f){const box=$('#codes');
 const r=await sb.from('codes').select().order('at',{ascending:false});
 if(r.error)return box.innerHTML=card('شغّل ملف general-codes.sql في Supabase الأول');
-const free=r.data.filter(c=>!c.used_by),who=c=>esc(students.find(x=>x.id===c.used_by)?.name||'طالب')+(c.grade?`، ${unitsOf(c.grade)[c.unit]}${c.lec?'، محاضرة '+c.lec:''}`:'');
-box.innerHTML=`<div class="c">متاح: ${free.length}، مستخدم: ${r.data.length-free.length} <button class="a" data-copy>انسخ المتاح</button>${r.data.map(c=>`<div class="row"><b dir="ltr">${esc(c.code)}</b><span>${c.used_by?who(c):'متاح'}</span><button data-rm="${esc(c.code)}">مسح</button></div>`).join('')}</div>`;
+r.data=r.data.filter(c=>!c.hidden);const free=r.data.filter(c=>!c.used_by),who=c=>esc(students.find(x=>x.id===c.used_by)?.name||'طالب')+(c.grade?`، ${unitsOf(c.grade)[c.unit]}${c.lec?'، محاضرة '+c.lec:''}`:'');
+box.innerHTML=`<div class="c">متاح: ${free.length}، مستخدم: ${r.data.length-free.length} <button class="a" data-copy>انسخ المتاح</button><div class="row"><label><input type="checkbox" data-all style="width:auto"> تحديد الكل</label><button data-delsel disabled>مسح المحدد</button></div>${r.data.map(c=>`<div class="row"><input type="checkbox" data-pick="${esc(c.code)}" style="width:auto" aria-label="تحديد ${esc(c.code)}"><b dir="ltr">${esc(c.code)}</b><span>${c.used_by?who(c):'متاح'}</span><button data-rm="${esc(c.code)}">مسح</button></div>`).join('')}</div>`;
+const picks=[...box.querySelectorAll('[data-pick]')],all=box.querySelector('[data-all]'),del=box.querySelector('[data-delsel]');
+const chosen=()=>picks.filter(x=>x.checked).map(x=>x.dataset.pick),sync=()=>{const n=chosen().length;del.disabled=!n;del.textContent=n?`مسح المحدد (${n})`:'مسح المحدد';delete del.dataset.sure;all.checked=n>0&&n===picks.length};
+all.onchange=()=>{picks.forEach(x=>x.checked=all.checked);sync()};picks.forEach(x=>x.onchange=sync);
+del.onclick=async()=>{const ids=chosen();if(!del.dataset.sure){del.dataset.sure=1;const used=r.data.filter(c=>c.used_by&&ids.includes(c.code)).length;del.textContent=used?`منهم ${used} مستخدم (محاضرته هتفضل مفتوحة)، دوس للتأكيد`:`دوس تاني لمسح ${ids.length}`;return}
+del.disabled=true;for(let i=0;i<ids.length;i+=100){const x=await sb.from('codes').delete().in('code',ids.slice(i,i+100));if(x.error){alert('المسح ماكملش، جرّب تاني');break}}await load();codeList(f)};
 box.querySelector('[data-copy]').onclick=e=>navigator.clipboard.writeText(free.map(c=>c.code).join('\n')).then(()=>e.target.textContent='اتنسخ ✓');
 box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='تأكيد؟';return}await sb.from('codes').delete().eq('code',b.dataset.rm);await load();codeList(f)})}
 const w7=wire;

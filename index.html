@@ -355,5 +355,21 @@ const s=$('#find');if(s)s.onclick=()=>location.hash='allcourses';
 if(name==='dashboard'){app.insertAdjacentHTML('afterbegin','<h2>كورساتي</h2><div id="cards"><div class="sk"></div></div>');cards(true)}
 if(name==='mycourses')cards(true);if(name==='allcourses')cards(false)};
 </script>
+<style>.wmbox{position:relative;background:#000;border-radius:16px;overflow:hidden}.wmbox video,.wmbox iframe{display:block;border-radius:0}.wm{position:absolute;top:10%;left:8%;pointer-events:none;color:#fff;opacity:.55;text-shadow:0 0 4px #000;font-weight:700;direction:ltr;z-index:2;transition:top 1.5s,left 1.5s;white-space:nowrap}.wmbox:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0}.wmbox:fullscreen video,.wmbox:fullscreen iframe{width:100%;max-height:100%}</style>
+<script>
+let wmTimer;
+const w15=wire;
+wire=name=>{w15(name);clearInterval(wmTimer);if(name!=='watch'||!me)return;
+const m=app.querySelector('video,iframe');if(!m)return;
+const box=document.createElement('div');box.className='wmbox';
+if(m.tagName==='VIDEO'){m.setAttribute('controlsList','nodownload nofullscreen noremoteplayback');m.disablePictureInPicture=true;m.oncontextmenu=e=>e.preventDefault()}else{m.removeAttribute('allowfullscreen');m.setAttribute('allow','autoplay; encrypted-media')}
+m.replaceWith(box);box.append(m);box.insertAdjacentHTML('beforeend','<span class="wm"></span>');
+box.insertAdjacentHTML('afterend','<button class="a" data-fs>ملء الشاشة</button>');
+const t=box.querySelector('.wm');t.textContent=me.phone||me.name;
+if(!me.phone)sb.auth.getSession().then(r=>{const e=r.data.session?.user.email;if(e)t.textContent=e.split('@')[0].replace(/^p(?=0)/,'')});
+wmTimer=setInterval(()=>{t.style.top=5+Math.random()*70+'%';t.style.left=3+Math.random()*60+'%'},3000);
+$('[data-fs]').onclick=()=>document.fullscreenElement?document.exitFullscreen():box.requestFullscreen?.();
+box.ondblclick=$('[data-fs]').onclick};
+</script>
 </body>
 </html>

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The First | منصة العلوم</title>
+<meta name="claude:search" content="نموذج تجريبي لمنصة The First لتعليم العلوم للمرحلتين الابتدائية والإعدادية. يتصفح الزائر الكورسات ويشغل درسًا متحركًا ويحل الواجبات والامتحانات من لوحة الطالب. واجهة عربية بألوان كحلي وكهرماني.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light;box-sizing:border-box;--bg:#f6f7f4;--card:#fff;--ink:#0f1e3d;--line:#0f1e3d22;--night:#0f1e3d;--amber:#e3a72f;--glass:#ffffffcc;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a1226;--card:#14213f;--ink:#eef1f8;--line:#ffffff22;--glass:#14213fcc}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a1226;--card:#14213f;--ink:#eef1f8;--line:#ffffff22;--glass:#14213fcc}
+*{box-sizing:border-box;margin:0;font-family:Cairo,Tahoma,sans-serif}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);line-height:1.8}a{color:inherit;text-decoration:none}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--glass);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;padding:8px 12px}
+header .sp{flex:1}.logo{font-weight:900;font-size:1.15rem;direction:ltr}
+main{max-width:900px;margin:auto;padding:16px;animation:in .3s}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:12px 0}
+.c{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0;transition:.2s}.g .c{margin:0}a.c:hover{border-color:var(--amber);transform:translateY(-3px)}
+button,.b{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 14px;font-weight:700;cursor:pointer}button:active{transform:scale(.95)}
+.a{background:var(--amber);color:#0f1e3d;border-color:var(--amber)}
+input,textarea,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin:5px 0}
+.hero{background:var(--night);color:#fff;border-radius:24px;padding:24px 16px;text-align:center}canvas{width:100%;background:#091531;border-radius:16px;display:block}
+.hero input,.seek{accent-color:var(--amber)}
+.menu{position:fixed;top:0;bottom:0;right:0;width:250px;background:var(--card);z-index:20;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto;box-shadow:0 0 40px #0008;transform:translateX(110%);visibility:hidden;transition:.3s}.menu.on{transform:none;visibility:visible}.menu a{display:block;padding:8px;border-radius:8px}.menu a:hover{background:#e3a72f33}
+.tabs{display:flex;gap:6px;overflow-x:auto}.tabs button{white-space:nowrap}
+.bar{height:10px;background:#8884;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--amber)}
+.sk{height:90px;border-radius:16px;background:#8883;animation:p 1s infinite alternate}@keyframes p{to{opacity:.35}}
+#splash{position:fixed;inset:0;z-index:30;background:#0f1e3d;color:#e3a72f;display:grid;place-items:center;font-size:2rem;font-weight:900;direction:ltr;animation:out .4s 1s forwards}@keyframes out{to{opacity:0;visibility:hidden}}
+</style>
+</head>
+<body>
+<div id="splash">⚛ The First</div>
+<header id="top"></header>
+<nav class="menu" id="menu"></nav>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),app=$('#app'),menu=$('#menu');
+const link=(h,t,c='c')=>`<a class="${c}" href="#${h}">${t}</a>`;
+const card=t=>`<div class="c">${t}</div>`,grid=a=>`<div class="g">${a.join('')}</div>`;
+const pub=[['home','الرئيسية'],['login','تسجيل الدخول'],['register','إنشاء حساب'],['about','من نحن'],['contact','تواصل معنا'],['faq','الأسئلة الشائعة'],['privacy','سياسة الخصوصية']];
+const acc=[['profile','المعلومات الشخصية'],['mycourses','كورساتي'],['assignments','الواجبات'],['agrades','درجات الواجبات'],['exams','الامتحانات'],['egrades','درجات الامتحانات'],['level','مستوى الطالب'],['certificates','الشهادات'],['notifications','الإشعارات'],['prefs','الإعدادات'],['support','الدعم الفني'],['home','تسجيل الخروج']];
+/* بيانات تجريبية: هنا يتم ربط قاعدة البيانات لاحقًا */
+const G={p4:'الرابع الابتدائي',p5:'الخامس الابتدائي',p6:'السادس الابتدائي',m1:'الأول الإعدادي',m2:'الثاني الإعدادي',m3:'الثالث الإعدادي'};
+const units=['المادة والطاقة','الكائنات الحية'],lessons=['ما هي المادة؟','حالات المادة','تغيرات الحالة'];
+const work={a1:['واجب حالات المادة',[['الماء المغلي يتحول إلى',['بخار','ثلج'],0],['للجسم الصلب شكل',['ثابت','متغير'],0]]],e1:['امتحان المادة',[['يتجمد الماء النقي عند',['0°م','100°م'],0],['جزيئات الغاز',['متباعدة','متلاصقة'],0],['تحول السائل إلى صلب',['تجمد','انصهار'],0]]]};
+const scores={a1:[2,2],e1:[2,3]};
+const faq=[['المنصة لمين؟','لطلاب العلوم من رابعة ابتدائي لحد تالتة إعدادي.'],['تشتغل على الموبايل؟','أيوه، على الموبايل والكمبيوتر.'],['نسيت كلمة المرور؟','كلّم الدعم الفني.']];
+const faqs=()=>faq.map(f=>`<details class="c"><summary>${f[0]}</summary>${f[1]}</details>`).join('');
+const form=(f,b)=>`<form class="c" data-done>${f.map((x,i)=>`<input required aria-label="${x}" placeholder="${x}" type="${x.includes('المرور')?'password':'text'}">`).join('')}<button class="a">${b}</button></form>`;
+/* محاكاة الجزيئات: تستخدم في الرئيسية ومشغل الدرس */
+function draw(cv,t,heat){const x=cv.getContext('2d');x.clearRect(0,0,320,180);x.fillStyle='#e3a72f';
+for(let i=0;i<40;i++){const c=i%8,r=i/8|0,s=heat/100;let px=104+c*16,py=90+r*16;
+if(s>.33){const k=s>.66?1:.35;px+=Math.sin(t*(1+i%5*.3)*2+i)*120*k;py+=Math.cos(t*(1+i%3*.4)*2+i*2)*60*k}else{px+=Math.sin(t*20+i)*s*5}
+x.beginPath();x.arc(Math.max(8,Math.min(312,px)),Math.max(8,Math.min(172,py)),6,0,7);x.fill()}}
+const state=h=>h>66?'غاز':h>33?'سائل':'صلب';
+const P={
+home:()=>`<section class="hero"><h1>سخّن المادة وشوف بنفسك</h1><canvas id="h" width="320" height="180" style="max-width:480px;margin:auto"></canvas><p id="st">صلب</p><input id="heat" type="range" value="10" aria-label="درجة الحرارة"><p>${link('register','ابدأ دلوقتي','b a')}</p></section><h2>عن The First</h2><p>علوم ابتدائي وإعدادي بالفهم والتجربة والمتابعة.</p>${grid(['🧪 تجارب مبسطة','▶️ دروس تكمّل من مكانك','📈 متابعة مستواك'].map(card))}<h2>المدرسين</h2>${grid(['أ. منى سالم','أ. كريم عادل','أ. هبة فؤاد'].map(n=>card('<b>'+n+'</b><br>اسم تجريبي')))}<h2>آراء الطلاب</h2>${grid(['«التجارب خلتني أفهم مش أحفظ»','«بعرف وقفت فين وأكمّل»'].map(q=>card(q+'<br><small>رأي تجريبي</small>')))}<h2>الأسئلة الشائعة</h2>${faqs()}<footer class="hero"><b class="logo">The First</b><br>${link('privacy','سياسة الخصوصية','')} | ${link('contact','تواصل معنا','')}</footer>`,
+login:()=>`<h1 class="logo">⚛ The First</h1><form class="c" data-go="dashboard"><input required placeholder="البريد أو الهاتف"><input required type="password" placeholder="كلمة المرور"><button class="a">دخول</button> ${link('support','نسيت كلمة المرور؟','')}<br>${link('register','إنشاء حساب','b')}</form>`,
+register:()=>`<h1>إنشاء حساب</h1><form class="c" data-go="levels"><input required placeholder="الاسم"><input required placeholder="البريد أو الهاتف"><input required type="password" placeholder="كلمة المرور"><button class="a">إنشاء الحساب</button></form>`,
+about:()=>'<h1>من نحن</h1>'+[['نبذة','منصة علوم للابتدائي والإعدادي'],['الرؤية','طالب يفهم العالم من حوله'],['الرسالة','شرح واضح وتجربة ومتابعة'],['فريق العمل','معلمون ومصممون ودعم فني']].map(a=>card(`<b>${a[0]}</b><br>${a[1]}`)).join(''),
+contact:()=>'<h1>تواصل معنا</h1>'+form(['الاسم','البريد','رسالتك'],'إرسال')+grid(['البريد الإلكتروني','واتساب','فيسبوك','إنستجرام','تيليجرام','📍 مكان الخريطة'].map(card))+'<p>الروابط والعنوان تتضاف ببياناتك.</p>',
+faq:()=>'<h1>الأسئلة الشائعة</h1>'+faqs(),
+privacy:()=>'<h1>سياسة الخصوصية</h1>'+card('نص مبدئي: نستخدم بيانات الحساب والتقدم لتشغيل المنصة فقط. لازم مختص قانوني يراجعه لأن المستخدمين أطفال.'),
+dashboard:()=>`<h1>أهلًا سلمى 👋</h1>${card('نسبة التقدم 64%<div class="bar"><i style="width:64%"></i></div>')}${grid([link('video','<b>آخر درس</b><br>حالات المادة'),link('assignments','<b>واجب جديد</b><br>حالات المادة'),link('exams','<b>امتحان قادم</b><br>المادة، 5 يناير'),link('notifications','<b>آخر إشعار</b><br>نزل درس جديد')])}`,
+levels:()=>'<h1>اختار مرحلتك</h1>'+grid([link('primary','<h2>المرحلة الابتدائية</h2>'),link('prep','<h2>المرحلة الإعدادية</h2>')]),
+primary:()=>'<h1>الابتدائي</h1>'+grid(['p4','p5','p6'].map(g=>link('grade-'+g,G[g]))),
+prep:()=>'<h1>الإعدادي</h1>'+grid(['m1','m2','m3'].map(g=>link('grade-'+g,G[g]))),
+grade:g=>`<h1>كورسات ${G[g]}</h1>`+grid(units.map((u,i)=>link(`course-${g}-${i}`,'<b>'+u+'</b>'))),
+course:(g,i)=>`<h1>${units[i]}، ${G[g]}</h1><div class="tabs">${['الدروس','الفيديوهات','ملفات PDF','الواجبات','الامتحانات','المراجعات','التعليقات'].map((t,n)=>`<button data-tab="${n}">${t}</button>`).join('')}</div><div id="tab"></div>`,
+video:()=>`<h1 id="vt"></h1><div id="pl"><canvas id="v" width="320" height="180"></canvas><input class="seek" id="seek" type="range" max="30" step="0.1" aria-label="موضع الدرس" dir="ltr"></div><button id="play" class="a">تشغيل</button> <button id="prev">السابق</button> <button id="next">التالي</button> <button id="full">ملء الشاشة</button><select id="sp" aria-label="السرعة"><option value="1">سرعة 1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="0.5">0.5×</option></select>${lessons.map((l,i)=>`<button class="c" style="width:100%" data-l="${i}">${l}</button>`).join('')}`,
+assignments:()=>'<h1>الواجبات</h1>'+link('quiz-a1',work.a1[0]),
+exams:()=>'<h1>الامتحانات</h1>'+link('quiz-e1',work.e1[0]),
+quiz:id=>`<h1>${work[id][0]}</h1><form data-quiz="${id}">${work[id][1].map((q,i)=>`<fieldset class="c"><legend>${q[0]}</legend>${(i%2?[1,0]:[0,1]).map(n=>`<label><input style="width:auto" type="radio" required name="q${i}" value="${n}"> ${q[1][n]}</label><br>`).join('')}</fieldset>`).join('')}<button class="a">تسليم</button></form>`,
+agrades:()=>'<h1>درجات الواجبات</h1>'+card(`<b>${work.a1[0]}</b><br>الدرجة ${scores.a1[0]} من ${scores.a1[1]}<br>ملاحظة المدرس: ممتاز<br>تاريخ التسليم: 20 ديسمبر`),
+egrades:()=>{const[s,m]=scores.e1,p=Math.round(s/m*100);return'<h1>درجات الامتحانات</h1>'+card(`${work.e1[0]}: ${s} من ${m} (${p}%) ${p>=50?'ناجح ✅':'محتاج مراجعة'}`)+card('<b>مستواك</b>'+[['أكتوبر',55],['نوفمبر',70],['آخر امتحان',p]].map(a=>`<p>${a[0]} ${a[1]}%</p><div class="bar"><i style="width:${a[1]}%"></i></div>`).join(''))},
+profile:()=>'<h1>المعلومات الشخصية</h1>'+card('👩‍🎓<br>الاسم: سلمى أحمد<br>البريد: salma@example.com<br>الهاتف: 01000000000<br>الصف: الأول الإعدادي<br>الاشتراك: نشط حتى 30 يونيو 2027')+'<h3>تعديل البيانات</h3>'+form(['الاسم','البريد','الهاتف'],'حفظ')+'<h3>تغيير كلمة المرور</h3>'+form(['كلمة المرور الحالية','كلمة المرور الجديدة'],'تغيير'),
+mycourses:()=>'<h1>كورساتي</h1>'+grid(units.map((u,i)=>link('course-m1-'+i,u))),
+level:()=>'<h1>مستوى الطالب</h1>'+card('التقدم 64%<div class="bar"><i style="width:64%"></i></div>'+link('egrades','شوف درجاتك','b')),
+certificates:()=>'<h1>الشهادات</h1><div class="c" style="text-align:center;border:4px double var(--amber)"><h2 class="logo">The First</h2>شهادة إتمام تجريبية<h3>سلمى أحمد</h3>وحدة المادة</div>',
+notifications:()=>'<h1>الإشعارات</h1>'+['نزل درس جديد: تغيرات الحالة','ظهرت درجة الواجب','امتحان المادة يوم 5 يناير'].map(card).join(''),
+prefs:()=>'<h1>الإعدادات</h1>'+card('<label><input type="checkbox" checked style="width:auto"> إشعارات الدروس</label>'),
+support:()=>'<h1>الدعم الفني</h1>'+card('واتساب: يتضاف رقمك هنا')+'<h3>ابعت رسالة</h3>'+form(['الموضوع','رسالتك'],'إرسال')+'<h3>شكوى</h3>'+form(['تفاصيل الشكوى'],'إرسال الشكوى')+faqs()
+};
+let timer,raf;
+function show(){
+const[n,...args]=(location.hash.slice(1)||'home').split('-'),name=P[n]?n:'home';
+clearTimeout(timer);cancelAnimationFrame(raf);menu.classList.remove('on');
+const isPub=pub.some(p=>p[0]===name);
+$('#top').innerHTML=`<button id="burger" aria-label="القائمة">☰</button><a class="logo" href="#${isPub?'home':'dashboard'}">⚛ The First</a><span class="sp"></span>`+(isPub?link('login','دخول','b')+link('register','حساب جديد','b a'):`<button id="find" aria-label="بحث">🔍</button>${link('notifications','🔔','b')}<button id="me" aria-label="حسابي">👤</button>`);
+const openMenu=l=>{menu.innerHTML='<button id="x">✕</button>'+l.map(p=>link(p[0],p[1],'')).join('');menu.classList.add('on');$('#x').onclick=()=>menu.classList.remove('on')};
+$('#burger').onclick=()=>openMenu(pub);
+if(!isPub){$('#me').onclick=()=>openMenu(acc);$('#find').onclick=()=>openMenu(Object.keys(G).map(g=>['grade-'+g,'كورسات '+G[g]]))}
+const render=()=>{app.innerHTML=P[name](...args);wire(name)};
+if(name==='dashboard'){app.innerHTML='<div class="sk"></div><br><div class="sk"></div>';timer=setTimeout(render,600)}else render();
+scrollTo(0,0)}
+function wire(name){
+app.querySelectorAll('form').forEach(f=>f.onsubmit=e=>{e.preventDefault();
+if(f.dataset.go)location.hash=f.dataset.go;
+else if(f.dataset.quiz){const id=f.dataset.quiz,q=work[id][1];scores[id]=[q.filter((x,i)=>+new FormData(f).get('q'+i)===x[2]).length,q.length];location.hash=id[0]==='a'?'agrades':'egrades'}
+else f.innerHTML='✅ تم (تجربة فقط، مفيش حاجة اتحفظت)'});
+const tabs=app.querySelectorAll('[data-tab]');
+tabs.forEach(b=>b.onclick=()=>{tabs.forEach(t=>t.classList.toggle('a',t===b));const n=+b.dataset.tab;
+$('#tab').innerHTML=n<2?lessons.map(l=>link('video',l)).join(''):n===2?card('📄 ملخص الوحدة (يترفع لاحقًا)'):n===3?link('quiz-a1',work.a1[0]):n===4?link('quiz-e1',work.e1[0]):n===5?card('مراجعة: المادة لها كتلة وحجم، وحالاتها صلبة وسائلة وغازية.'):form(['اكتب تعليقك'],'نشر');wire('tab')});
+if(tabs[0]&&name==='course')tabs[0].click();
+const heat=$('#heat');
+if(heat){const loop=t=>{draw($('#h'),t/1000,+heat.value);$('#st').textContent=state(+heat.value);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
+if(name==='video'){
+let i=0,t=0,on=false,last=0;const seek=$('#seek');
+const get=k=>{try{return+localStorage.getItem(k)||0}catch{return 0}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const load=k=>{i=(k+3)%3;t=get('pos'+i);put('lesson',i);$('#vt').textContent=lessons[i]};
+load(get('lesson'));
+$('#play').onclick=e=>{on=!on;e.target.textContent=on?'إيقاف':'تشغيل'};
+seek.oninput=()=>{t=+seek.value;put('pos'+i,t)};
+$('#prev').onclick=()=>load(i-1);$('#next').onclick=()=>load(i+1);
+app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>load(+b.dataset.l));
+$('#full').onclick=()=>$('#pl').requestFullscreen?.();
+const loop=now=>{if(on){t+=Math.min(.1,(now-last)/1000)*$('#sp').value;if(t>=30)t=0;put('pos'+i,t)}last=now;seek.value=t;const h=t/30*100;draw($('#v'),t,h);const x=$('#v').getContext('2d');x.fillStyle='#fff';x.font='16px Cairo';x.fillText(state(h),300,20);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
+}
+addEventListener('hashchange',show);
+</script>
+<style>.atom{position:fixed;z-index:40;pointer-events:none;font-size:18px;color:var(--amber);animation:fly .7s ease-out forwards}@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}video,iframe{border:0;aspect-ratio:16/9;width:100%;border-radius:16px;background:#000}#own{text-align:center;padding:16px;font-size:.85rem;opacity:.8}@media(prefers-reduced-motion:reduce){.atom{display:none}}</style>
+<footer id="own">© 2026 Hamza Ahmed. جميع الحقوق محفوظة<br>صناعة وتطوير: Hamza Ahmed</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+addEventListener('click',e=>{if(!e.target.closest('button,a'))return;['⚛','🧪','🔬','✦','⚛','✦'].forEach((s,i)=>{const d=document.createElement('span');d.className='atom';d.textContent=s;d.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--x:${Math.cos(i)*60}px;--y:${Math.sin(i)*60}px`;document.body.append(d);setTimeout(()=>d.remove(),700)})});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let sb=null,me=null,items=[],owner=false,students=[];
+delete scores.a1;delete scores.e1;
+const local=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+const mine=()=>items.filter(c=>!me||c.grade===me.grade);
+const list=(a,t)=>a.map(c=>link((t==='video'?'watch-':'quiz-')+c.id,esc(c.title))).join('')||card('لسه مفيش محتوى هنا');
+const byType=t=>mine().filter(c=>c.type===t);
+const opts=(o,s)=>Object.entries(o).map(([k,v])=>`<option value="${k}"${k===s?' selected':''}>${v}</option>`).join('');
+const regForm=b=>`<form class="c" data-k="reg"><input name="name" required maxlength="60" placeholder="الاسم" value="${esc(me?.name)}"><select name="grade" aria-label="الصف">${opts(G,me?.grade)}</select><button class="a">${b}</button></form>`;
+const done=()=>Object.keys(scores).filter(k=>work[k]);
+const progress=()=>Math.round(done().length/Math.max(1,byType('exam').length+2)*100);
+const meter=()=>`نسبة التقدم ${progress()}%<div class="bar"><i style="width:${progress()}%"></i></div>`;
+P.register=()=>authForm('reg','إنشاء حساب');
+P.login=()=>authForm('in','تسجيل الدخول');
+P.dashboard=()=>`<h1>أهلًا ${esc(me?.name||'بيك')} 👋</h1>${card(meter())}<h3>الفيديوهات</h3>${list(byType('video').slice(-3),'video')}<h3>الامتحانات</h3>${list(byType('exam').slice(-3))}${link('notifications','الإشعارات')}`;
+P.profile=()=>'<h1>المعلومات الشخصية</h1>'+regForm('حفظ التعديل');
+P.mycourses=()=>'<h1>كورساتي</h1>'+grid(units.map((u,i)=>link(`course-${me?.grade||'m1'}-${i}`,u)));
+P.level=()=>'<h1>مستوى الطالب</h1>'+card(meter());
+P.exams=()=>'<h1>الامتحانات</h1>'+link('quiz-e1',work.e1[0])+list(byType('exam'));
+const report=ids=>ids.map(k=>card(`<b>${work[k][0]}</b><br>${scores[k][0]} من ${scores[k][1]} (${Math.round(scores[k][0]/scores[k][1]*100)}%)`)).join('')||card('لسه ماحلتش حاجة');
+P.egrades=()=>'<h1>درجات الامتحانات</h1>'+report(done().filter(k=>k[0]!=='a'));
+P.agrades=()=>'<h1>درجات الواجبات</h1>'+report(done().filter(k=>k[0]==='a'));
+P.certificates=()=>'<h1>الشهادات</h1>'+(done().length?`<div class="c" style="text-align:center;border:4px double var(--amber)"><h2 class="logo">The First</h2>شهادة مشاركة<h3>${esc(me?.name||'')}</h3>Hamza Ahmed</div>`:card('حل امتحان الأول عشان تظهر الشهادة'));
+P.notifications=()=>'<h1>الإشعارات</h1>'+(mine().slice(-5).reverse().map(c=>card('محتوى جديد: '+esc(c.title))).join('')||card('مفيش إشعارات'));
+P.watch=id=>{const c=items.find(x=>x.id===id);if(!c)return card('الفيديو مش موجود');return`<h1>${esc(c.title)}</h1>`+(c.url.startsWith('yt:')?`<iframe allowfullscreen title="الدرس" src="https://www.youtube-nocookie.com/embed/${esc(c.url.slice(3))}"></iframe>`:`<video controls playsinline id="vid" data-id="${esc(id)}"></video><select id="rate" aria-label="السرعة">${opts({1:'سرعة 1×',1.25:'1.25×',1.5:'1.5×',2:'2×'},'1')}</select>`)};
+const where=`<input name="lec" type="number" min="1" value="1" aria-label="رقم المحاضرة" placeholder="رقم المحاضرة"><select name="sec" aria-label="القسم">${['الشرح','التطبيق التفاعلي','أسئلة امتحانات سابقة','الواجب','الامتحان'].map((t,k)=>`<option value="${k}">${t}</option>`).join('')}</select><select name="grade" aria-label="الصف">${opts(G)}</select><select name="unit" aria-label="الوحدة">${opts({...units})}</select>`;
+P.admin=()=>!owner?card('الصفحة دي لصاحب المنصة بس'):`<h1>لوحة التحكم</h1><p id="msg" role="status"></p><h3>إضافة فيديو (رابط يوتيوب، أو ملف لحد ${MAX_MB} ميجا)</h3><form class="c" data-k="video"><input name="title" required placeholder="عنوان الفيديو">${where}<input name="file" type="file" accept="video/*"><input name="yt" dir="ltr" placeholder="أو رابط يوتيوب (غير مدرج)"><button class="a">رفع الفيديو</button></form><h3>إضافة امتحان</h3><form class="c" data-k="exam"><input name="title" required placeholder="اسم الامتحان">${where}<textarea name="qs" rows="5" required placeholder="كل سؤال في سطر:&#10;السؤال | الإجابة الصح | الإجابة الغلط"></textarea><button class="a">نشر الامتحان</button></form><h3>الطلاب</h3>${students.map(s=>card(esc(s.name)+'، '+esc(G[s.grade])+'، امتحانات محلولة: '+Object.keys(s.data?.scores||{}).filter(k=>k[0]==='x').length)).join('')}<h3>المحتوى</h3>${items.map(c=>`<div class="c">${esc(c.title)} <button data-del="${esc(c.id)}">مسح</button></div>`).join('')}`;
+
+const authForm=(k,t)=>`<h1>${t}</h1><form class="c" data-k="${k}">${k==='reg'?`<input name="name" required maxlength="60" placeholder="الاسم"><select name="grade" aria-label="الصف">${opts(G)}</select>`:''}<input name="id" required placeholder="رقم الموبايل أو البريد" autocomplete="username"><input name="pw" required minlength="8" type="password" placeholder="كلمة المرور (8 حروف على الأقل)"><button class="a">${t}</button><p role="alert"></p>${k==='in'?link('register','إنشاء حساب','b'):link('login','عندي حساب','b')}</form>`;
+const email=v=>{v=v.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));return v.includes('@')?v.toLowerCase():`p${v.replace(/\D/g,'')}@phone.thefirst.app`};
+const must=r=>{if(r.error)throw r.error;return r.data};
+const persist=()=>sb.from('profiles').update({name:me.name,grade:me.grade,data:{scores:{...scores}}}).eq('id',me.id).then(must).catch(()=>alert('ماتحفظش، اتأكد من النت وجرّب تاني'));
+P.logout=()=>{sb?.auth.signOut().then(()=>{location.hash='home';location.reload()});return card('جاري تسجيل الخروج...')};
+acc[acc.length-1]=['logout','تسجيل الخروج'];
+const open_=pub.map(p=>p[0]);
+Object.keys(P).filter(k=>!open_.includes(k)).forEach(k=>{const f=P[k];P[k]=(...a)=>me?f(...a):P.login()});
+async function load(){
+const u=must(await sb.auth.getSession()).session?.user;if(!u)return;
+let p=must(await sb.from('profiles').select().eq('id',u.id).maybeSingle());
+if(!p)p=must(await sb.from('profiles').insert({id:u.id,name:u.user_metadata.name||'طالب',grade:u.user_metadata.grade||'m1'}).select().single());
+me=p;Object.assign(scores,p.data?.scores);
+owner=!!must(await sb.from('admins').select().eq('user_id',u.id)).length;
+items=must(await sb.from('content').select().order('at'));
+items.filter(c=>c.type==='exam').forEach(c=>work[c.id]=[esc(c.title),(c.q.list||c.q).map(x=>[esc(x[0]),[esc(x[1]),esc(x[2])],0])]);
+if(owner){students=must(await sb.from('profiles').select());if(!acc.some(a=>a[0]==='admin'))acc.unshift(['admin','⚙️ لوحة التحكم'])}}
+async function auth(f){
+const d=new FormData(f),out=f.querySelector('[role=alert]'),btn=f.querySelector('button');
+if(!sb)return out.textContent='لازم تكمل ملف config.js الأول';
+btn.disabled=true;out.textContent='لحظة...';
+try{const c={email:email(d.get('id')),password:d.get('pw')};
+const r=must(f.dataset.k==='reg'?await sb.auth.signUp({...c,options:{data:{name:d.get('name'),grade:d.get('grade')}}}):await sb.auth.signInWithPassword(c));
+if(!r.session)throw 0;await load();location.hash='dashboard'}
+catch{btn.disabled=false;out.textContent=f.dataset.k==='reg'?'ماقدرناش ننشئ الحساب. يمكن الرقم أو البريد مسجل قبل كده.':'البيانات غلط أو مفيش اتصال'}}
+async function add(f){
+const d=new FormData(f),msg=$('#msg'),btn=f.querySelector('button'),c={id:'x'+Date.now().toString(36),type:f.dataset.k,title:d.get('title'),grade:d.get('grade'),unit:+d.get('unit'),at:Date.now()};
+try{
+if(c.type==='exam'){const q=d.get('qs').split('\n').filter(l=>l.trim()).map(l=>l.split('|').map(s=>s.trim()));
+if(!q.length||q.some(x=>x.length!==3||x.some(s=>!s)))throw Error('كل سطر: السؤال | الصح | الغلط');c.q={lec:+d.get('lec'),sec:+d.get('sec'),list:q}}
+else{c.q={lec:+d.get('lec'),sec:+d.get('sec')};const yt=d.get('yt').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/),file=d.get('file');
+btn.disabled=true;msg.textContent='جاري الرفع، استنى...';
+if(yt)c.url='yt:'+yt[1];else{if(!file.size)throw Error('اختار ملف أو حط رابط يوتيوب');if(file.size>MAX_MB*1048576)throw Error('الملف أكبر من الحد');c.url=c.id+'.'+file.name.split('.').pop().replace(/\W/g,'');must(await sb.storage.from('videos').upload(c.url,file))}}
+must(await sb.from('content').insert(c));await load();show()}catch(e){btn.disabled=false;msg.textContent='ماتحفظش: '+e.message}}
+const base=wire;
+wire=name=>{base(name);
+app.querySelectorAll('form[data-k]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const k=f.dataset.k;
+if(k==='in'||(k==='reg'&&f.elements.pw))return auth(f);
+if(k==='reg'){const d=new FormData(f);me.name=d.get('name');me.grade=d.get('grade');return persist().then(()=>location.hash='dashboard')}
+add(f)});
+app.querySelectorAll('form[data-quiz]').forEach(f=>{const go=f.onsubmit;f.onsubmit=e=>{go(e);if(me)persist()}});
+app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='دوس تاني للتأكيد';return}const c=items.find(x=>x.id===b.dataset.del);try{must(await sb.from('content').delete().eq('id',c.id));if(c.url&&!c.url.startsWith('yt:'))await sb.storage.from('videos').remove([c.url]);await load();show()}catch{$('#msg').textContent='المسح ماتمش'}});
+if(name==='course'){const[,g,i]=location.hash.split('-');app.querySelectorAll('[data-tab="1"],[data-tab="4"]').forEach(b=>{const old=b.onclick,t=b.dataset.tab==='1'?'video':'exam';b.onclick=()=>{old();$('#tab').innerHTML=list(items.filter(c=>c.type===t&&c.grade===g&&c.unit===+i),t)}})}
+const v=$('#vid');if(v){const c=items.find(x=>x.id===v.dataset.id),k=`at-${me.id}-${c.id}`;sb.storage.from('videos').createSignedUrl(c.url,14400).then(r=>{if(r.data)v.src=r.data.signedUrl});v.onloadedmetadata=()=>v.currentTime=local(k)||0;v.ontimeupdate=()=>local(k,v.currentTime);$('#rate').onchange=e=>v.playbackRate=+e.target.value}};
+app.innerHTML='<div class="sk"></div>';
+(async()=>{try{if(SUPABASE_URL.startsWith('https'))sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);if(sb)await load()}catch(e){console.error(e)}show()})();
+</script>
+<style>details.c summary{cursor:pointer;font-weight:700}details details{margin:8px 0}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:8px 0;padding:8px;border-radius:12px;background:var(--bg)}.ok{color:#2e9e5b;font-size:.8rem;font-weight:700}#help{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6;background:var(--amber);color:#0f1e3d;border-radius:30px;padding:10px 16px;font-weight:700}.me{background:var(--night);color:#fff}</style>
+<a id="help" href="#support">💬 الدعم</a>
+<script>
+const SECS=['الشرح','التطبيق التفاعلي','أسئلة امتحانات سابقة','الواجب','الامتحان'];
+const meta=c=>({lec:c.q?.lec||1,sec:c.q?.sec||(c.type==='video'?0:4)});
+const guard=f=>(...a)=>me?f(...a):P.login();
+const theme=t=>{if(t)document.documentElement.dataset.theme=t};theme(local('theme'));
+const item=c=>`<div class="row"><span>${c.type==='video'?'▶️':'📝'} ${esc(c.title)}</span>${scores['w_'+c.id]||scores[c.id]?'<span class="ok">تم ✓</span>':''}${link((c.type==='video'?'watch-':'quiz-')+c.id,c.type==='video'?'مشاهدة':'ابدأ','b a')}</div>`;
+P.course=guard((g,i)=>{const a=items.filter(c=>c.grade===g&&c.unit===+i),n=[...new Set(a.map(c=>meta(c).lec))].sort((x,y)=>x-y);
+return`<h1>${units[i]}، ${G[g]}</h1>`+(n.map(l=>`<details class="c"><summary>المحاضرة ${l}</summary>${SECS.map((s,k)=>{const x=a.filter(c=>meta(c).lec===l&&meta(c).sec===k);return x.length?`<details class="c"><summary>${s}</summary>${x.map(item).join('')}</details>`:''}).join('')}</details>`).join('')||card('لسه مفيش محاضرات هنا'))});
+P.dashboard=guard(()=>`<div class="c me"><h2>${esc(me.name)}</h2>${G[me.grade]}<br>رقم الحساب: <span id="acct" dir="ltr"></span><br>محتوى خلصته: ${Object.keys(scores).filter(k=>/^(w_)?x/.test(k)).length}</div>${grid([link('mycourses','📚 كورساتي'),link('exams','📝 الاختبارات'),link('egrades','📊 درجاتي'),link('favs','❤️ المفضلة'),link('notifications','🔔 الإشعارات'),link('profile','✏️ تعديل بياناتي')])}${card(meter())}`);
+P.favs=guard(()=>'<h1>المفضلة</h1>'+(items.filter(c=>scores['f_'+c.id]).map(item).join('')||card('لسه ماضفتش حاجة')));
+const watch=P.watch;
+P.watch=guard(id=>watch(id)+(items.some(c=>c.id===id)?`<p><button data-fav="${esc(id)}">${scores['f_'+id]?'❤️ في المفضلة':'🤍 ضيف للمفضلة'}</button> <button class="a" data-seen="${esc(id)}">${scores['w_'+id]?'تم تسجيل المشاهدة ✓':'خلصت الفيديو'}</button></p>`:''));
+acc.splice(0,0,['dashboard','🏠 الرئيسية'],['favs','❤️ المفضلة']);
+const prefs=P.prefs;P.prefs=guard(()=>prefs()+'<button data-mode>🌙 تبديل الوضع الليلي</button>');
+const prev=wire;
+wire=name=>{prev(name);
+app.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{const k='f_'+b.dataset.fav;if(scores[k])scores[k]=0;else scores[k]=1;b.textContent=scores[k]?'❤️ في المفضلة':'🤍 ضيف للمفضلة';persist()});
+app.querySelectorAll('[data-seen]').forEach(b=>b.onclick=()=>{scores['w_'+b.dataset.seen]=1;b.textContent='تم تسجيل المشاهدة ✓';persist()});
+const m=$('[data-mode]');if(m)m.onclick=()=>{const t=getComputedStyle(document.documentElement).colorScheme==='dark'?'light':'dark';theme(t);local('theme',t)};
+const a=$('#acct');if(a)sb.auth.getSession().then(r=>{const e=r.data.session?.user.email||'';a.textContent=e.endsWith('@phone.thefirst.app')?e.slice(1).split('@')[0]:e})};
+</script>
+</body>
+</html>

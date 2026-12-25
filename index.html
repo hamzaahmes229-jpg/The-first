@@ -28,9 +28,11 @@ input,textarea,select{width:100%;padding:10px;border-radius:10px;border:1px soli
 .sk{height:90px;border-radius:16px;background:#8883;animation:p 1s infinite alternate}@keyframes p{to{opacity:.35}}
 #splash{position:fixed;inset:0;z-index:30;background:#0f1e3d;color:#e3a72f;display:grid;place-items:center;font-size:2rem;font-weight:900;direction:ltr;animation:out .4s 1s forwards}@keyframes out{to{opacity:0;visibility:hidden}}
 </style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='40' fill='%230F1E3D'/%3E%3Cg fill='none' stroke='%23E3A72F' stroke-width='10'%3E%3Cellipse cx='100' cy='100' rx='85' ry='32'/%3E%3Cellipse cx='100' cy='100' rx='85' ry='32' transform='rotate(60 100 100)'/%3E%3Cellipse cx='100' cy='100' rx='85' ry='32' transform='rotate(120 100 100)'/%3E%3C/g%3E%3Ccircle cx='100' cy='100' r='30' fill='%23E3A72F'/%3E%3C/svg%3E">
+<style>.mini{width:30px;height:30px;vertical-align:middle}.big{width:150px;height:150px}.big .orb{transform-origin:100px 100px;animation:spin 3s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}</style>
 </head>
 <body>
-<div id="splash">⚛ The First</div>
+<div id="splash"><div style="display:grid;justify-items:center"><svg class="big" viewBox="0 0 200 200" aria-hidden="true"><g class="orb"><ellipse cx="100" cy="100" rx="88" ry="32" fill="none" stroke="#E3A72F" stroke-width="9" transform="rotate(0 100 100)"/><ellipse cx="100" cy="100" rx="88" ry="32" fill="none" stroke="#E3A72F" stroke-width="9" transform="rotate(60 100 100)"/><ellipse cx="100" cy="100" rx="88" ry="32" fill="none" stroke="#E3A72F" stroke-width="9" transform="rotate(120 100 100)"/></g><circle cx="100" cy="100" r="36" fill="#E3A72F"/><path d="M90 88L104 78V124" fill="none" stroke="#0F1E3D" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>The First</div></div>
 <header id="top"></header>
 <nav class="menu" id="menu"></nav>
 <main id="app"></main>
@@ -87,7 +89,7 @@ function show(){
 const[n,...args]=(location.hash.slice(1)||'home').split('-'),name=P[n]?n:'home';
 clearTimeout(timer);cancelAnimationFrame(raf);menu.classList.remove('on');
 const isPub=pub.some(p=>p[0]===name);
-$('#top').innerHTML=`<button id="burger" aria-label="القائمة">☰</button><a class="logo" href="#${isPub?'home':'dashboard'}">⚛ The First</a><span class="sp"></span>`+(isPub?link('login','دخول','b')+link('register','حساب جديد','b a'):`<button id="find" aria-label="بحث">🔍</button>${link('notifications','🔔','b')}<button id="me" aria-label="حسابي">👤</button>`);
+$('#top').innerHTML=`<button id="burger" aria-label="القائمة">☰</button><a class="logo" href="#${isPub?'home':'dashboard'}"><svg class="mini" viewBox="0 0 200 200" aria-hidden="true"><g class="orb"><ellipse cx="100" cy="100" rx="88" ry="32" fill="none" stroke="#E3A72F" stroke-width="9" transform="rotate(0 100 100)"/><ellipse cx="100" cy="100" rx="88" ry="32" fill="none" stroke="#E3A72F" stroke-width="9" transform="rotate(60 100 100)"/><ellipse cx="100" cy="100" rx="88" ry="32" fill="none" stroke="#E3A72F" stroke-width="9" transform="rotate(120 100 100)"/></g><circle cx="100" cy="100" r="36" fill="#E3A72F"/><path d="M90 88L104 78V124" fill="none" stroke="#0F1E3D" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg> The First</a><span class="sp"></span>`+(isPub?link('login','دخول','b')+link('register','حساب جديد','b a'):`<button id="find" aria-label="بحث">🔍</button>${link('notifications','🔔','b')}<button id="me" aria-label="حسابي">👤</button>`);
 const openMenu=l=>{menu.innerHTML='<button id="x">✕</button>'+l.map(p=>link(p[0],p[1],'')).join('');menu.classList.add('on');$('#x').onclick=()=>menu.classList.remove('on')};
 $('#burger').onclick=()=>openMenu(pub);
 if(!isPub){$('#me').onclick=()=>openMenu(acc);$('#find').onclick=()=>openMenu(Object.keys(G).map(g=>['grade-'+g,'كورسات '+G[g]]))}
@@ -222,6 +224,23 @@ app.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{const k='f_'+b.data
 app.querySelectorAll('[data-seen]').forEach(b=>b.onclick=()=>{scores['w_'+b.dataset.seen]=1;b.textContent='تم تسجيل المشاهدة ✓';persist()});
 const m=$('[data-mode]');if(m)m.onclick=()=>{const t=getComputedStyle(document.documentElement).colorScheme==='dark'?'light':'dark';theme(t);local('theme',t)};
 const a=$('#acct');if(a)sb.auth.getSession().then(r=>{const e=r.data.session?.user.email||'';a.textContent=e.endsWith('@phone.thefirst.app')?e.slice(1).split('@')[0]:e})};
+</script>
+<style>.menu{background:var(--night);color:#fff}.menu a{padding:14px;margin:6px 0;font-weight:700;border-radius:14px}.menu button{color:#fff;background:none}.stack{background:var(--night);border-radius:20px;padding:12px;color:#fff}.stack a{display:block;background:#ffffff1a;border-radius:14px;padding:14px;margin:8px 0;font-weight:700}.stack a:first-child{background:var(--amber);color:#0f1e3d}.field{background:var(--bg);border-radius:12px;padding:8px 12px;margin:8px 0}</style>
+<script>
+const WA='201205631919';
+const wa=`<a class="b a" target="_blank" rel="noreferrer" href="https://wa.me/${WA}?text=${encodeURIComponent('مرحبًا، محتاج مساعدة في منصة The First')}">واتساب الدعم</a> <a class="b" href="tel:+${WA}" dir="ltr">01205631919</a>`;
+P.dashboard=guard(()=>`<nav class="stack">${[['dashboard','🏠 الصفحة الرئيسية'],['mycourses','📚 كورساتي'],['exams','📝 الاختبارات'],['egrades','📊 درجاتي'],['favs','❤️ المفضلة'],['support','💬 الدعم الفني']].map(a=>link(a[0],a[1],'')).join('')}</nav><div class="c me"><h2>👤 ${esc(me.name)}</h2>رقم الحساب: <span id="acct" dir="ltr"></span><br>محتوى خلصته: ${Object.keys(scores).filter(k=>/^(w_)?x/.test(k)).length}</div><div class="c"><h3>🎓 تفاصيل حساب الطالب</h3><div class="field">الصف<br><b>${G[me.grade]}</b></div>${link('profile','✏️ تعديل البيانات الدراسية','b a')}</div>${card(meter())}`);
+P.support=guard(()=>`<h1>الدعم الفني</h1>${card(wa)}${owner?'<h3>رسائل الطلاب</h3>':'<form class="c" data-t><textarea name="msg" rows="3" required maxlength="1000" placeholder="اكتب مشكلتك أو سؤالك"></textarea><button class="a">إرسال</button><p role="status"></p></form><h3>رسائلي</h3>'}<div id="tk">جاري التحميل...</div>`);
+P.contact=()=>'<h1>تواصل معنا</h1>'+card(wa);
+async function inbox(){const box=$('#tk');if(!box)return;const r=await sb.from('tickets').select().order('at',{ascending:false});if(r.error){box.innerHTML=card('الرسائل مش متاحة، اتأكد إن كود جدول الدعم اتشغل');return}
+const rows=owner?r.data:r.data.filter(t=>t.user_id===me.id);
+box.innerHTML=rows.map(t=>`<div class="c">${owner?`<b>${esc(t.name)}</b> <span dir="ltr">${esc(t.phone)}</span><br>`:''}${esc(t.msg)}<div class="field">${t.reply?'الرد: '+esc(t.reply):'لسه مفيش رد'}</div>${owner?`<form data-r="${t.id}"><input name="reply" required placeholder="اكتب ردك"><button class="a">رد</button></form>`:''}</div>`).join('')||card('مفيش رسائل');
+box.querySelectorAll('[data-r]').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const u=await sb.from('tickets').update({reply:new FormData(f).get('reply')}).eq('id',+f.dataset.r);u.error?alert('الرد ماتبعتش'):inbox()})}
+const last=wire;
+wire=name=>{last(name);if(name!=='support'||!me)return;inbox();
+const f=$('form[data-t]');if(f)f.onsubmit=async e=>{e.preventDefault();const out=f.querySelector('[role=status]'),s=await sb.auth.getSession(),m=s.data.session?.user.email||'';
+const r=await sb.from('tickets').insert({name:me.name,phone:m.endsWith('@phone.thefirst.app')?m.slice(1).split('@')[0]:m,msg:new FormData(f).get('msg')});
+if(r.error)return out.textContent='الرسالة ماتبعتتش';f.reset();out.textContent='رسالتك وصلت ✓';inbox()}};
 </script>
 </body>
 </html>

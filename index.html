@@ -447,13 +447,22 @@ P.admin=()=>a18()+(me&&owner?`<h3>🖼️ امتحان بالصور</h3><form cl
 const shrink=async f=>{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82))};
 const w18=wire;
 wire=name=>{w18(name);
-app.querySelectorAll('img[data-img]').forEach(im=>{sb.storage.from('videos').createSignedUrl(im.dataset.img,14400).then(r=>{if(r.data?.signedUrl)im.src=r.data.signedUrl;else im.alt='الصورة مش متاحة'});im.onclick=()=>im.src&&zoom(im.src);im.onkeydown=e=>{if(e.key==='Enter')im.onclick()}});
+app.querySelectorAll('img[data-img]').forEach(im=>{const p=im.dataset.img;(p.startsWith('data:')?Promise.resolve({data:{signedUrl:p}}):sb.storage.from('videos').createSignedUrl(p,14400)).then(r=>{if(r.data?.signedUrl)im.src=r.data.signedUrl;else im.alt='الصورة مش متاحة'});im.onclick=()=>im.src&&zoom(im.src);im.onkeydown=e=>{if(e.key==='Enter')im.onclick()}});
 const f=$('form[data-t="iexam"]');if(!f)return;const{grade,unit,imgs}=f.elements,list=f.querySelector('[data-list]'),out=f.querySelector('[role=status]');let files=[];
 const fill=()=>unit.innerHTML=opts({...unitsOf(grade.value)});grade.onchange=fill;fill();
 imgs.onchange=()=>{files=[...imgs.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));list.innerHTML=files.map((x,i)=>`<label class="thumb"><b>${i+1}</b><img src="${URL.createObjectURL(x)}" alt="سؤال ${i+1}">الإجابة الصح<select data-ans>${AB.map(l=>`<option>${l}</option>`).join('')}</select></label>`).join('')};
 f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('button'),ans=[...list.querySelectorAll('[data-ans]')].map(s=>s.value),id='x'+Date.now().toString(36),d=new FormData(f);btn.disabled=true;
 try{const q=[];for(let i=0;i<files.length;i++){out.textContent=`جاري رفع الصورة ${i+1} من ${files.length}`;const path=`${id}-${i}-${Math.random().toString(36).slice(2,8)}.jpg`;must(await sb.storage.from('videos').upload(path,await shrink(files[i]),{contentType:'image/jpeg'}));q.push(['img:'+path,ans[i],...AB.filter(l=>l!==ans[i])])}
 must(await sb.from('content').insert({id,type:'exam',title:d.get('title'),grade:d.get('grade'),unit:+d.get('unit'),at:Date.now(),q:{lec:+d.get('lec'),sec:+d.get('sec'),list:q}}));await load();show()}catch(err){btn.disabled=false;out.textContent='ماتحفظش: '+err.message}}};
+</script>
+<script>
+const drawQ=(text,opts4)=>{const c=document.createElement('canvas');c.width=900;const x=c.getContext('2d'),rows=[],font='700 36px Cairo,Tahoma,sans-serif';x.font=font;
+const add=(t,color)=>{let l='';t.split(' ').forEach(w=>{if(l&&x.measureText(l+' '+w).width>840){rows.push([l,color]);l=w}else l=l?l+' '+w:w});rows.push([l,color])};
+add(text,'#b91c1c');opts4.forEach((o,i)=>add(AB[i]+') '+o,'#111'));c.height=rows.length*62+40;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.font=font;x.direction='rtl';x.textAlign='right';rows.forEach(([t,k],i)=>{x.fillStyle=k;x.fillText(t,870,65+i*62)});return c.toDataURL('image/png')};
+const made={};
+const build=()=>items.forEach(c=>{if(c.type!=='exam'||!c.q?.pic||made[c.id]===work[c.id])return;
+work[c.id]=made[c.id]=[esc(c.title),c.q.list.map((r,i)=>{const pos=(i*3+c.q.lec)%(r.length-1),o=r.slice(2);o.splice(pos,0,r[1]);return['img:'+drawQ(r[0],o),[AB[pos],...AB.slice(0,o.length).filter((_,k)=>k!==pos)],0]})]});
+for(const n of ['quiz','mistakes']){const f=P[n];P[n]=(...a)=>{build();return f(...a)}}
 </script>
 </body>
 </html>
